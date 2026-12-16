@@ -8,6 +8,7 @@
   <script src="/js/moods.js"></script>
   <link rel="manifest" href="/manifest.json" />
   <meta id="meta-theme-color" name="theme-color" content="#a855f7" />
+  <meta name="mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
   <meta name="apple-mobile-web-app-title" content="SAIVED" />
@@ -47,14 +48,14 @@
   <!-- 2. CONTENEDOR PRINCIPAL BENTO GRID -->
   <main class="dashboard-container">
 
-    <!-- HEADER + SELECTOR DE CIUDAD -->
+    <!-- HEADER + SELECTOR DE CIUDAD (LIMPIO SIN ETIQUETAS DUPLICADAS) -->
     <header class="dash-header">
       <div class="dash-header-left">
         <span id="saived-logo-trigger" class="brand-text">SAIVED</span>
         <span class="badge-client">V1 BETA · HORA VALLE</span>
       </div>
       <div class="dash-header-right">
-      <button type="button" id="btn-install-pwa" class="btn-crimson-toggle hidden">
+        <button type="button" id="btn-install-pwa" class="btn-crimson-toggle hidden">
           Instalar App
         </button>
         <select id="city-selector" aria-label="Ciudad">
@@ -62,12 +63,6 @@
           <option value="Caracas">Caracas</option>
         </select>
       </div>
-   <link rel="manifest" href="/manifest.json" />
-  <meta id="meta-theme-color" name="theme-color" content="#a855f7" />
-  <meta name="apple-mobile-web-app-capable" content="yes" />
-  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
-  <meta name="apple-mobile-web-app-title" content="SAIVED" />
-  <link rel="apple-touch-icon" href="/icons/icon-purple.svg" />
     </header>
 
     <!-- MÉTRICAS PÚBLICAS (SOLO GIMNASIOS, EMBAJADORES, LOCALES, MARCAS DE ROPA Y ALUMNOS) -->
@@ -241,7 +236,6 @@
           <span id="sup-kpi-margin-badge" class="badge-client">Margen --%</span>
         </div>
 
-        <!-- KPIs DE FACTURACIÓN Y GANANCIAS (SOLO VISIBLES EN TU PANEL) -->
         <div class="grid-2cols" style="margin-bottom:14px;">
           <div class="pf-row" style="flex-direction:column; align-items:flex-start; gap:4px;">
             <span class="text-sub" style="font-size:0.75rem; font-weight:700;">FACTURACIÓN BRUTA (MRR)</span>
