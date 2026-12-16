@@ -1,0 +1,75 @@
+{
+  "name": "SAIVED V1 · Ecosistema Fitness Universitario",
+  "short_name": "SAIVED",
+  "description": "Pase universitario hora valle, financiamiento de proteína y ropa deportiva en Caracas y Puerto La Cruz / Lechería.",
+  "id": "/?source=pwa",
+  "start_url": "/?source=pwa",
+  "scope": "/",
+  "display": "standalone",
+  "orientation": "portrait",
+  "background_color": "#0b0217",
+  "theme_color": "#a855f7",
+  "lang": "es-VE",
+  "categories": ["fitness", "lifestyle", "shopping"],
+  "icons": [
+    {
+      "src": "/icons/icon-purple.svg",
+      "sizes": "any",
+      "type": "image/svg+xml",
+      "purpose": "any"
+    },
+    {
+      "src": "/icons/icon-purple-maskable.svg",
+      "sizes": "any",
+      "type": "image/svg+xml",
+      "purpose": "maskable"
+    },
+    {
+      "src": "/icons/icon-crimson.svg",
+      "sizes": "any",
+      "type": "image/svg+xml",
+      "purpose": "any"
+    }
+  ],
+  "shortcuts": [
+    {
+      "name": "Código Diario Gym",
+      "short_name": "Código Gym",
+      "description": "Abrir pase diario SHA-256 para entrar en hora valle",
+      "url": "/?role=student",
+      "icons": [
+        {
+          "src": "/icons/icon-purple.svg",
+          "sizes": "any",
+          "type": "image/svg+xml"
+        }
+      ]
+    },
+    {
+      "name": "Financiar Proteína (10% OFF)",
+      "short_name": "Proteína",
+      "description": "Activar lote en tienda de suplementos aliada",
+      "url": "/?role=student&tab=protein",
+      "icons": [
+        {
+          "src": "/icons/icon-crimson.svg",
+          "sizes": "any",
+          "type": "image/svg+xml"
+        }
+      ]
+    },
+    {
+      "name": "Panel Entrenador / Sede",
+      "short_name": "Entrenador",
+      "description": "Validar alumnos y entregas de ropa a las 10:00 AM",
+      "url": "/?role=gym",
+      "icons": [
+        {
+          "src": "/icons/icon-purple.svg",
+          "sizes": "any",
+          "type": "image/svg+xml"
+        }
+      ]
+    }
+  ]
+}
