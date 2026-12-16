@@ -11,11 +11,16 @@
     const valid = THEMES.includes(theme) ? theme : 'original';
     document.documentElement.setAttribute('data-theme', valid);
     localStorage.setItem('saived_mood', valid);
+    const metaTheme = document.getElementById('meta-theme-color');
+    if (metaTheme) {
+      metaTheme.setAttribute('content', valid === 'crimson-dark' ? '#ff002b' : '#a855f7');
+    }
+
 
     const btnLabel = document.getElementById('student-mood-label');
     if (btnLabel) {
       if (valid === 'crimson-dark') {
-        btnLabel.textContent = 'Mood Activo: Rojo / Negro 🔥';
+        btnLabel.textContent = 'Mood Activo: Rojo / Negro';
       } else if (valid === 'purple-vivid') {
         btnLabel.textContent = 'Mood Activo: Púrpura / Blanco';
       } else {
