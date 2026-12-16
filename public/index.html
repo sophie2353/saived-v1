@@ -1,0 +1,308 @@
+<!DOCTYPE html>
+<html lang="es" data-theme="original">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>SAIVED V1 · Ecosistema Universitario</title>
+  <link rel="stylesheet" href="/css/styles.css" />
+  <script src="/js/moods.js"></script>
+</head>
+<body data-role="student">
+
+  <!-- TOAST NOTIFICACIÓN -->
+  <div id="saived-toast" class="toast-bubble hidden">
+    <div class="toast-content">
+      <span class="toast-icon"></span>
+      <div class="toast-text">
+        <strong id="toast-title">SAIVED V1</strong>
+        <p id="toast-msg">Sistema sincronizado</p>
+      </div>
+    </div>
+  </div>
+
+  <!-- 1. SPLASH SCREEN HUD LÍQUIDO -->
+  <div id="saived-splash" class="full-screen">
+    <div class="splash-content">
+      <div class="logo-title"><span class="serif-s">S</span>AIVED</div>
+      <div class="hud-percentage-wrapper">
+        <span id="splash-pct" class="splash-pct-num">0%</span>
+        <div class="hud-pointer-line"></div>
+      </div>
+      <div class="cpu-liquid-box">
+        <div id="capsules-track" class="capsules-track"></div>
+      </div>
+      <div class="welcome-sign-glass">
+        <div id="welcome-fill" class="welcome-fill"></div>
+        <span class="welcome-text">BIENVENIDO</span>
+      </div>
+    </div>
+  </div>
+
+  <!-- 2. CONTENEDOR PRINCIPAL BENTO GRID -->
+  <main class="dashboard-container">
+
+    <!-- HEADER + SELECTOR DE CIUDAD -->
+    <header class="dash-header">
+      <div class="dash-header-left">
+        <span id="saived-logo-trigger" class="brand-text">SAIVED</span>
+        <span class="badge-client">V1 BETA · HORA VALLE</span>
+      </div>
+      <div class="dash-header-right">
+        <select id="city-selector" aria-label="Ciudad">
+          <option value="Puerto La Cruz / Lechería">Puerto La Cruz / Lechería</option>
+          <option value="Caracas">Caracas</option>
+        </select>
+      </div>
+    </header>
+
+    <!-- MÉTRICAS PÚBLICAS (SOLO GIMNASIOS, EMBAJADORES, LOCALES, MARCAS DE ROPA Y ALUMNOS) -->
+    <section class="metrics-section">
+      <div class="metrics-slider">
+        <div class="metric-square">
+          <div class="card-head"><span>GIMNASIOS ACTIVOS</span><span></span></div>
+          <div id="kpi-gyms" class="card-value">5 sedes</div>
+          <span class="text-sub" style="font-size:0.76rem;">CCS y Anzoátegui</span>
+        </div>
+        <div class="metric-square">
+          <div class="card-head"><span>EMBAJADORES</span><span></span></div>
+          <div id="kpi-ambassadors" class="card-value">25 activos</div>
+          <span class="text-sub" style="font-size:0.76rem;">10 VIP + 15 Post-VIP</span>
+        </div>
+        <div class="metric-square">
+          <div class="card-head"><span>LOCALES</span><span></span></div>
+          <div id="kpi-stores" class="card-value">2 locales</div>
+          <span class="text-sub" style="font-size:0.76rem;">Tiendas de suplementos</span>
+        </div>
+        <div class="metric-square">
+          <div class="card-head"><span>MARCAS DE ROPA</span><span></span></div>
+          <div id="kpi-brands" class="card-value">2 marcas</div>
+          <span class="text-sub" style="font-size:0.76rem;">20% OFF + Drop-off gym</span>
+        </div>
+        <div class="metric-square">
+          <div class="card-head"><span>ALUMNOS</span><span></span></div>
+          <div id="kpi-students" class="card-value">87/100</div>
+          <span class="text-sub" style="font-size:0.76rem;">Cupos activos V1</span>
+        </div>
+      </div>
+    </section>
+
+    <!-- SELECTOR DE ROLES -->
+    <section class="role-tabs-section">
+      <div class="role-tabs-bar">
+        <button class="role-chip active" data-role="student">Estudiante ($25)</button>
+        <button class="role-chip" data-role="ambassador">Embajador ($4 + $1.50)</button>
+        <button class="role-chip" data-role="partners">Tiendas y Ropa</button>
+        <button class="role-chip" data-role="gym">Gym y Entrenador</button>
+        <button class="role-chip" data-role="supervisor">Mi Panel (Admin)</button>
+      </div>
+    </section>
+
+    <!-- COLUMNA IZQUIERDA -->
+    <div class="bento-col-left">
+
+      <!-- PANEL 1: ESTUDIANTE (INCLUYE CLIC PARA SUMAR ROJO / NEGRO) -->
+      <section class="glass-card-dash" data-panel="student">
+        <div class="student-mood-banner">
+          <div>
+            <strong id="student-mood-label" style="font-size:0.86rem;">Mood Activo: Blanco + Púrpura</strong>
+            <p class="text-sub" style="font-size:0.75rem;">Haz clic para sumar el estilo Rojo / Negro a tu panel</p>
+          </div>
+          <button type="button" id="btn-student-crimson" class="btn-crimson-toggle">+ Rojo / Negro</button>
+        </div>
+
+        <div class="section-title">
+          <span>Pase Universitario · 10:00 AM – 3:00 PM</span>
+          <span id="st-alias-badge" class="badge-client">Sofía M. · ACTIVO</span>
+        </div>
+
+        <div class="daily-code-box">
+          <span class="text-sub" style="font-size:0.76rem;">CÓDIGO DIARIO SHA-256 · <strong id="st-gym-name">Plaza Mayor Fit Club</strong></span>
+          <div id="st-daily-code" class="daily-code-digits">SV-89A4F1</div>
+          <span class="text-sub" style="font-size:0.74rem;">Válido para entrada al gym y rutina/alimentación con entrenador</span>
+        </div>
+
+        <h4 style="margin:12px 0 6px 0;">1. Financiamiento Proteína ($50 adelantados → 10% OFF en tienda)</h4>
+        <div class="pf-summary-list">
+          <div class="pf-row">
+            <span>Pote $100 con 10% OFF tienda ($90) → Pagas en mostrador</span>
+            <span class="price-value">$40 hoy</span>
+          </div>
+          <div class="pf-row">
+            <span>Quincena 1 (Cuota 1 de capital financiado)</span>
+            <span id="st-installment1" class="price-value">$25</span>
+          </div>
+          <div class="pf-row">
+            <span>Día 30 Pago Único Unificado ($25 cuota 2 + $25 pase gym)</span>
+            <span id="st-protein-status" class="price-value">$50</span>
+          </div>
+        </div>
+        <button type="button" id="btn-activate-protein" class="btn-pf-action">
+          Activar Proteína ($10 activación → Lote $1,000 a Tienda)
+        </button>
+
+        <h4 style="margin:16px 0 6px 0;">2. Ropa Deportiva Local (20% OFF + Entrega en Gym 10:00 AM)</h4>
+        <div class="grid-2cols" style="margin-bottom:10px;">
+          <select id="clothing-item-select">
+            <option value="Set Compresión Púrpura/Negro">Set Compresión ($35 → $28)</option>
+            <option value="Top + Legging Blanco Cristal">Top + Legging ($35 → $28)</option>
+            <option value="Conjunto Oversize Rojo/Negro">Conjunto Oversize ($35 → $28)</option>
+          </select>
+          <button type="button" id="btn-order-clothing" class="btn-pf-action">Pedir con 20% OFF</button>
+        </div>
+        <div id="st-clothing-orders" class="pf-summary-list"></div>
+      </section>
+
+      <!-- PANEL 2: EMBAJADORES -->
+      <section class="glass-card-dash hidden" data-panel="ambassador">
+        <div class="section-title">
+          <span>Red de Embajadores (10 VIP Gratis / Post-VIP $30/mes)</span>
+          <span class="badge-client">$4 Gym + $1.50 Ropa</span>
+        </div>
+        <p class="text-sub" style="font-size:0.86rem; margin-bottom:12px;">
+          Con un solo código, el embajador gana <strong>$4/mes</strong> por cada alumno activo en hora valle y <strong>$1.50</strong> cada vez que ese alumno compra ropa deportiva con 20% OFF ($5.50 por combo completo).
+        </p>
+        <div id="ambassadors-list" class="pf-summary-list"></div>
+      </section>
+
+      <!-- PANEL 3: TIENDAS DE SUPLEMENTOS ($60/MES) Y MARCAS DE ROPA ($40/MES) -->
+      <section class="glass-card-dash hidden" data-panel="partners">
+        <div class="section-title">
+          <span>Tiendas de Suplementos ($60/mes + 10% OFF)</span>
+          <span class="badge-client">Giros de $1,000</span>
+        </div>
+        <div class="pf-summary-list">
+          <div class="pf-row">
+            <span>Tienda activa en ciudad</span>
+            <span id="store-name" class="price-value">Lechería Pro Supps</span>
+          </div>
+          <div class="pf-row">
+            <span>Progreso lote actual (20 alumnos = $1,000 giro directo)</span>
+            <span id="store-batch-progress" class="price-value">16/20 alumnos</span>
+          </div>
+          <div class="pf-row">
+            <span>Alumnos referidos por la tienda ($4/mes c/u cubren su cuota)</span>
+            <span id="store-refs" class="price-value">18 alumnos ($72/mes)</span>
+          </div>
+        </div>
+
+        <div class="section-title" style="margin-top:16px;">
+          <span>Marcas de Ropa Locales ($40/mes + 10% comisión)</span>
+          <span class="badge-client">Drop-off 10:00 AM</span>
+        </div>
+        <div class="pf-summary-list">
+          <div class="pf-row">
+            <span>Marca local aliada</span>
+            <span id="brand-local-name" class="price-value">AURA FIT LECHERÍA (20% OFF)</span>
+          </div>
+          <div class="pf-row">
+            <span>Pedidos semanales entregados directo en el gym</span>
+            <span id="brand-orders-count" class="price-value">21 conjuntos/mes</span>
+          </div>
+        </div>
+      </section>
+
+      <!-- PANEL 4: GIMNASIOS ($100/MES) Y ENTRENADORES ($50/MES) -->
+      <section class="glass-card-dash hidden" data-panel="gym">
+        <div class="section-title">
+          <span>Sedes y Entrenadores · Hora Valle (10:00 AM – 3:00 PM)</span>
+          <span class="badge-client">0% Horas Pico</span>
+        </div>
+        <div class="pf-summary-list">
+          <div class="pf-row">
+            <span>Gimnasio (5 sedes × $100/mes + $10/alumno activo)</span>
+            <span class="price-value">$200/mes por sede</span>
+          </div>
+          <div class="pf-row">
+            <span>Entrenador ($50/mes + $1.75/alumno · valida código y entrega ropa)</span>
+            <span class="price-value">$35/mes por 20 alumnos</span>
+          </div>
+        </div>
+      </section>
+
+      <!-- PANEL 5: MI PANEL PRIVADO (FACTURACIÓN Y GANANCIAS EXCLUSIVAS AQUÍ) -->
+      <section class="glass-card-dash hidden" data-panel="supervisor">
+        <div class="section-title">
+          <span>Mi Panel Financiero · SAIVED V1</span>
+          <span id="sup-kpi-margin-badge" class="badge-client">Margen --%</span>
+        </div>
+
+        <!-- KPIs DE FACTURACIÓN Y GANANCIAS (SOLO VISIBLES EN TU PANEL) -->
+        <div class="grid-2cols" style="margin-bottom:14px;">
+          <div class="pf-row" style="flex-direction:column; align-items:flex-start; gap:4px;">
+            <span class="text-sub" style="font-size:0.75rem; font-weight:700;">FACTURACIÓN BRUTA (MRR)</span>
+            <span id="sup-kpi-mrr" class="card-value">--</span>
+          </div>
+          <div class="pf-row" style="flex-direction:column; align-items:flex-start; gap:4px;">
+            <span class="text-sub" style="font-size:0.75rem; font-weight:700;">GANANCIA NETA MENSUAL</span>
+            <span id="sup-kpi-net" class="card-value">--</span>
+          </div>
+          <div class="pf-row" style="flex-direction:column; align-items:flex-start; gap:4px;">
+            <span class="text-sub" style="font-size:0.75rem; font-weight:700;">SALIDAS + RESERVA MORA</span>
+            <span id="sup-kpi-out" class="card-value">--</span>
+          </div>
+          <div class="pf-row" style="flex-direction:column; align-items:flex-start; gap:4px;">
+            <span class="text-sub" style="font-size:0.75rem; font-weight:700;">MARGEN OPERATIVO</span>
+            <span id="sup-kpi-margin" class="card-value">--</span>
+          </div>
+        </div>
+
+        <div class="pf-summary-list">
+          <div class="pf-row">
+            <span>Ingresos B2B + Embajadores post-VIP (15 × $30)</span>
+            <span id="sup-rev-b2b" class="price-value">--</span>
+          </div>
+          <div class="pf-row">
+            <span>Ingresos Alumnos (100 × $25 pase + 100 × $10 proteína)</span>
+            <span id="sup-rev-students" class="price-value">--</span>
+          </div>
+          <div class="pf-row">
+            <span>Pagos aliados ($1,594) + Reserva mora 5% ($250)</span>
+            <span id="sup-out-total" class="price-value">--</span>
+          </div>
+          <div class="pf-row">
+            <span><strong>Utilidad Neta Limpia Mensual</strong></span>
+            <span id="sup-net-total" class="price-value">--</span>
+          </div>
+        </div>
+
+        <button type="button" id="btn-toggle-default" class="btn-pf-action btn-secondary-glass">
+          Simular Mora Día 30 / Reactivar Llave Biométrica
+        </button>
+      </section>
+
+    </div>
+
+    <!-- COLUMNA DERECHA: ALTA BIOMÉTRICA + LISTA DE ESPERA PAGA -->
+    <aside class="bento-col-right">
+      <section class="glass-card-dash">
+        <div class="section-title">
+          <span>Alta Biométrica (Sin Correo ni Teléfono)</span>
+          <span class="badge-client">WebAuthn</span>
+        </div>
+        <p class="text-sub" style="font-size:0.82rem; margin-bottom:10px;">
+          Si los 100 cupos están llenos, el sistema enruta automáticamente a <strong>Lista de Espera Paga ($5)</strong>.
+        </p>
+        <div style="display:flex; flex-direction:column; gap:10px;">
+          <input type="text" id="reg-alias" placeholder="Tu alias universitario (ej. Camila UCV)" />
+          <select id="reg-gym-select"></select>
+          <input type="text" id="reg-ref-code" placeholder="Código embajador o tienda (ej. VALE5, SEBAS5)" />
+          <button type="button" id="btn-register-student" class="btn-pf-action">
+            Vincular Huella / Face ID y Activar Cupo
+          </button>
+        </div>
+      </section>
+
+      <section class="glass-card-dash">
+        <div class="section-title">
+          <span>Lista de Espera Paga (Desborde +100)</span>
+          <span class="badge-client">Filtro Activo</span>
+        </div>
+        <div id="waitlist-box" class="pf-summary-list"></div>
+      </section>
+    </aside>
+
+  </main>
+
+  <script src="/js/app.js"></script>
+</body>
+</html>
