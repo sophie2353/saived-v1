@@ -58,15 +58,40 @@
     renderAll();
   }
 
+  // Renderiza facturación y ganancias SOLO cuando estás en tu panel privado (supervisor)
+  function renderPrivateFinancials() {
+    const isAdmin = currentRole === 'supervisor' && appData && appData.financials;
+    const fin = isAdmin ? appData.financials : null;
+
+    document.getElementById('sup-kpi-mrr').textContent = fin ? `$${Math.round(fin.grossMRR).toLocaleString()}` : '--';
+    document.getElementById('sup-kpi-net').textContent = fin ? `$${Math.round(fin.netProfit).toLocaleString()}` : '--';
+    document.getElementById('sup-kpi-out').textContent = fin ? `-$${Math.round(fin.totalOut).toLocaleString()}` : '--';
+    document.getElementById('sup-kpi-margin').textContent = fin ? `${fin.marginPct}%` : '--';
+    document.getElementById('sup-kpi-margin-badge').textContent = fin ? `Margen ${fin.marginPct}%` : 'Margen --%';
+
+    document.getElementById('sup-rev-b2b').textContent = fin ? '$1,553/mes' : '--';
+    document.getElementById('sup-rev-students').textContent = fin ? '$3,500/mes' : '--';
+    document.getElementById('sup-out-total').textContent = fin ? `-$${Math.round(fin.totalOut).toLocaleString()}/mes` : '--';
+    document.getElementById('sup-net-total').textContent = fin ? `$${Math.round(fin.netProfit).toLocaleString()}/mes` : '--';
+  }
+
   function renderAll() {
     if (!appData) return;
 
-    // KPIs superiores
-    document.getElementById('kpi-cupos').textContent = `${appData.totalActiveStudents}/${appData.maxActiveStudents}`;
-    document.getElementById('kpi-waitlist').textContent = `${appData.waitlist.length} en cola`;
-    document.getElementById('kpi-mrr').textContent = `$${appData.financials.grossMRR.toLocaleString()}`;
-    document.getElementById('kpi-net').textContent = `$${appData.financials.netProfit.toLocaleString()}`;
-    document.getElementById('kpi-margin').textContent = `${appData.financials.marginPct}%`;
+    // KPIs superiores públicos (exclusivamente conteos operativos)
+    const activeGymsCount = appData.gyms.length;
+    const activeAmbassadorsCount = 22 + appData.ambassadors.length; // 25 activos base + nuevos
+    const activeStoresCount = appData.supplementStores.length;
+    const activeBrandsCount = appData.clothingBrands.length;
+
+    document.getElementById('kpi-gyms').textContent = `${activeGymsCount} sedes`;
+    document.getElementById('kpi-ambassadors').textContent = `${activeAmbassadorsCount} activos`;
+    document.getElementById('kpi-stores').textContent = `${activeStoresCount} locales`;
+    document.getElementById('kpi-brands').textContent = `${activeBrandsCount} marcas`;
+    document.getElementById('kpi-students').textContent = `${appData.totalActiveStudents}/${appData.maxActiveStudents}`;
+
+    // Métricas privadas de facturación y ganancias (solo activas en tu panel)
+    renderPrivateFinancials();
 
     // Selector de gimnasios según ciudad
     const gymSelect = document.getElementById('reg-gym-select');
@@ -143,6 +168,8 @@
     document.querySelectorAll('[data-panel]').forEach(panel => {
       panel.classList.toggle('hidden', panel.dataset.panel !== role);
     });
+
+    renderPrivateFinancials();
   }
 
   document.addEventListener('DOMContentLoaded', () => {
@@ -179,8 +206,7 @@
 
       if (!alias) return showToast('Falta tu alias', 'Escribe tu nombre o alias universitario.');
 
-      // Simulación / hook WebAuthn sin almacenar correo ni número
-      let bioId = `webauthn_${Date.now()}`;
+      const bioId = `webauthn_${Date.now()}`;
       if (window.PublicKeyCredential) {
         showToast('Biometría lista', 'Llave WebAuthn vinculada sin correo ni teléfono.');
       }
