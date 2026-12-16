@@ -1,0 +1,670 @@
+@import url('https://fonts.googleapis.com/css2?family=Orbitron:wght@700;900&family=Rajdhani:wght@500;600;700&display=swap');
+@import url('https://fonts.googleapis.com/css2?family=Cinzel:wght@700;800&display=swap');
+
+/* =========================================================
+   SAIVED V1 - CRISTAL 3D (BLANCO + PÚRPURA + ROJO/NEGRO)
+   ========================================================= */
+
+/* ---------- 1. MOODS DEL ESTUDIANTE Y ALIADOS ---------- */
+
+/* 0. ORIGINAL (Blanco Cristal + Púrpura Neón 3D) */
+:root,
+[data-theme="original"] {
+  --bg: radial-gradient(circle at 20% 12%, rgba(255, 255, 255, 0.08) 0%, transparent 36%),
+        radial-gradient(circle at 82% 18%, rgba(168, 85, 247, 0.28) 0%, transparent 48%),
+        radial-gradient(circle at 50% 45%, #24073d 0%, #0b0217 62%, #030007 100%);
+  --card: linear-gradient(145deg, rgba(255, 255, 255, 0.09) 0%, rgba(126, 34, 206, 0.16) 48%, rgba(10, 3, 20, 0.86) 100%);
+  --card-border: rgba(216, 180, 254, 0.42);
+  --card-border-strong: rgba(255, 255, 255, 0.78);
+  --card-shadow: 0 18px 42px rgba(0, 0, 0, 0.82), 0 0 22px rgba(168, 85, 247, 0.18), inset 0 1px 1px rgba(255, 255, 255, 0.34);
+  --card-blur: blur(22px);
+  --inner-box: rgba(255, 255, 255, 0.05);
+  --text: #ffffff;
+  --sub: #d8b4fe;
+  --btn-bg: linear-gradient(135deg, rgba(168, 85, 247, 0.44) 0%, rgba(255, 255, 255, 0.18) 100%);
+  --btn-text: #ffffff;
+  --btn-border: rgba(255, 255, 255, 0.72);
+  --btn-glow: 0 0 26px rgba(192, 132, 252, 0.48), inset 0 1px 2px rgba(255, 255, 255, 0.82), inset 0 0 14px rgba(168, 85, 247, 0.35);
+  --accent: #c084fc;
+  --accent-white: #ffffff;
+  --thumb-color: #ffffff;
+}
+
+/* 1. PÚRPURA REAL + BLANCO HIELO (Cristal 3D Intenso) */
+[data-theme="purple-vivid"] {
+  --bg: radial-gradient(circle at 80% 10%, #3b0d6b 0%, #110324 50%, #04010a 100%);
+  --card: linear-gradient(145deg, rgba(192, 132, 252, 0.18), rgba(16, 6, 32, 0.88));
+  --card-border: rgba(233, 213, 255, 0.52);
+  --card-border-strong: rgba(255, 255, 255, 0.88);
+  --card-shadow: 0 20px 46px rgba(0, 0, 0, 0.86), 0 0 28px rgba(168, 85, 247, 0.32), inset 0 1px 1px rgba(255, 255, 255, 0.42);
+  --card-blur: blur(22px);
+  --inner-box: rgba(168, 85, 247, 0.11);
+  --text: #ffffff;
+  --sub: #e9d5ff;
+  --btn-bg: linear-gradient(135deg, rgba(168, 85, 247, 0.62) 0%, rgba(126, 34, 206, 0.36) 100%);
+  --btn-text: #ffffff;
+  --btn-border: rgba(243, 232, 255, 0.82);
+  --btn-glow: 0 0 32px rgba(168, 85, 247, 0.68), inset 0 1px 2px rgba(255, 255, 255, 0.78), inset 0 0 16px rgba(216, 180, 254, 0.5);
+  --accent: #e9d5ff;
+  --accent-white: #ffffff;
+  --thumb-color: #c084fc;
+}
+
+/* 2. ROJO LÁSER + NEGRO CARBÓN (Clic del Estudiante en su Panel) */
+[data-theme="crimson-dark"] {
+  --bg: radial-gradient(circle at 82% 12%, rgba(255, 0, 43, 0.24) 0%, #090306 45%, #000000 100%);
+  --card: linear-gradient(145deg, rgba(255, 0, 43, 0.1) 0%, rgba(18, 6, 12, 0.92) 55%, rgba(5, 5, 7, 0.96) 100%);
+  --card-border: rgba(255, 0, 43, 0.48);
+  --card-border-strong: rgba(255, 75, 105, 0.85);
+  --card-shadow: 0 22px 48px rgba(0, 0, 0, 0.95), 0 0 28px rgba(255, 0, 43, 0.24), inset 0 1px 1px rgba(255, 255, 255, 0.22);
+  --card-blur: blur(22px);
+  --inner-box: rgba(255, 0, 43, 0.07);
+  --text: #ffffff;
+  --sub: #fda4af;
+  --btn-bg: linear-gradient(135deg, rgba(255, 0, 43, 0.58) 0%, rgba(160, 0, 24, 0.36) 100%);
+  --btn-text: #ffffff;
+  --btn-border: rgba(255, 80, 110, 0.88);
+  --btn-glow: 0 0 30px rgba(255, 0, 43, 0.72), inset 0 1px 2px rgba(255, 255, 255, 0.68), inset 0 0 14px rgba(255, 0, 43, 0.55);
+  --accent: #ff002b;
+  --accent-white: #ffffff;
+  --thumb-color: #ff002b;
+}
+
+/* ---------- 2. SOLO VISTA SUPERVISOR (B&N -> ROJO/NEGRO -> ROJO/BLANCO) ---------- */
+
+[data-theme="purple-vivid"] body[data-role="supervisor"] {
+  --bg: radial-gradient(circle at 85% 10%, rgba(255, 0, 43, 0.24) 0%, #070709 42%, #000000 100%);
+  --card: linear-gradient(145deg, rgba(255, 255, 255, 0.05), rgba(8, 8, 11, 0.94));
+  --card-border: rgba(255, 0, 43, 0.52);
+  --card-border-strong: rgba(255, 80, 110, 0.85);
+  --card-shadow: 0 22px 48px rgba(0, 0, 0, 0.95), 0 0 28px rgba(255, 0, 43, 0.26), inset 0 1px 1px rgba(255, 255, 255, 0.2);
+  --inner-box: rgba(12, 12, 16, 0.88);
+  --text: #ffffff;
+  --sub: #a1a1aa;
+  --btn-bg: linear-gradient(135deg, rgba(255, 0, 43, 0.58) 0%, rgba(180, 0, 25, 0.36) 100%);
+  --btn-border: rgba(255, 60, 90, 0.85);
+  --btn-glow: 0 0 30px rgba(255, 0, 43, 0.72), inset 0 1px 2px rgba(255, 255, 255, 0.65);
+  --accent: #ff002b;
+  --thumb-color: #ff002b;
+}
+
+[data-theme="crimson-dark"] body[data-role="supervisor"] {
+  --bg: linear-gradient(160deg, #ffffff 0%, #e5e7eb 100%);
+  --card: linear-gradient(145deg, #ff002b 0%, #c8001e 55%, #6b0010 100%);
+  --card-border: rgba(255, 255, 255, 0.45);
+  --card-border-strong: rgba(255, 255, 255, 0.85);
+  --card-shadow: 0 20px 44px rgba(200, 0, 30, 0.34), inset 0 1px 2px rgba(255, 255, 255, 0.55);
+  --inner-box: rgba(0, 0, 0, 0.28);
+  --text: #ffffff;
+  --sub: #ffe4e6;
+  --btn-bg: linear-gradient(135deg, rgba(255, 255, 255, 0.32) 0%, rgba(255, 255, 255, 0.14) 100%);
+  --btn-border: rgba(255, 255, 255, 0.78);
+  --btn-glow: 0 8px 24px rgba(0, 0, 0, 0.28), inset 0 1px 2px rgba(255, 255, 255, 0.85);
+  --accent: #ffffff;
+  --thumb-color: #ff002b;
+}
+
+/* ---------- 3. BASE Y TIPOGRAFÍA ---------- */
+
+*, *::before, *::after {
+  box-sizing: border-box;
+  margin: 0;
+  padding: 0;
+  font-family: 'Rajdhani', sans-serif;
+  -webkit-tap-highlight-color: transparent;
+}
+
+html {
+  scroll-behavior: smooth;
+  font-size: 16px;
+}
+
+body {
+  background: var(--bg) !important;
+  background-attachment: fixed !important;
+  color: var(--text) !important;
+  min-height: 100vh;
+  min-height: 100dvh;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  overflow-x: hidden;
+  width: 100%;
+  transition: background 0.35s ease, color 0.25s ease;
+}
+
+.accent-txt { color: var(--accent); }
+.white-txt { color: #ffffff; }
+.crimson-txt { color: #ff002b; }
+.purple-txt { color: #c084fc; }
+.text-sub { color: var(--sub); }
+.hidden { display: none !important; }
+.text-center { text-align: center; }
+.font-bold { font-weight: 700; }
+
+/* INPUTS CRISTAL 3D */
+input[type="text"],
+input[type="number"],
+select {
+  width: 100%;
+  background: rgba(12, 4, 24, 0.56);
+  backdrop-filter: blur(12px);
+  -webkit-backdrop-filter: blur(12px);
+  border: 1px solid var(--card-border);
+  border-top: 1px solid var(--card-border-strong);
+  border-radius: 12px;
+  padding: 11px 14px;
+  color: #ffffff;
+  font-size: 0.96rem;
+  outline: none;
+  transition: all 0.25s ease;
+  box-shadow: inset 0 2px 6px rgba(0, 0, 0, 0.55);
+}
+
+input:focus, select:focus {
+  border-color: var(--accent);
+  box-shadow: 0 0 16px rgba(192, 132, 252, 0.32), inset 0 2px 4px rgba(0, 0, 0, 0.45);
+}
+
+/* ---------- 4. TOAST FLOATING ---------- */
+.toast-bubble {
+  position: fixed;
+  top: 18px;
+  right: 18px;
+  z-index: 10001;
+  background: var(--card);
+  border: 1px solid var(--card-border-strong);
+  border-radius: 14px;
+  padding: 12px 18px;
+  box-shadow: var(--card-shadow);
+  backdrop-filter: blur(22px);
+  -webkit-backdrop-filter: blur(22px);
+  transition: transform 0.3s ease, opacity 0.3s ease;
+}
+
+.toast-content { display: flex; align-items: center; gap: 12px; }
+.toast-icon {
+  width: 10px;
+  height: 10px;
+  flex-shrink: 0;
+  border-radius: 50%;
+  background: var(--accent);
+  box-shadow: 0 0 12px var(--accent);
+}
+.toast-text strong { display: block; font-size: 0.86rem; color: #ffffff; }
+.toast-text p { font-size: 0.76rem; color: var(--sub); }
+
+/* ---------- 5. SPLASH SCREEN HUD LÍQUIDO (BLANCO + PÚRPURA + ROJO) ---------- */
+.full-screen {
+  position: fixed;
+  top: 0; left: 0;
+  width: 100%; height: 100vh;
+  height: 100dvh;
+  z-index: 9999;
+  background: radial-gradient(circle at 50% 32%, #340857 0%, #0d021c 64%, #030007 100%);
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  transition: opacity 0.55s ease, visibility 0.55s ease;
+  padding: 16px;
+}
+
+.full-screen.hidden,
+.full-screen.fade-out {
+  opacity: 0;
+  visibility: hidden;
+  pointer-events: none;
+}
+
+.splash-content {
+  width: 100%;
+  max-width: 380px;
+  padding: 12px 16px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 18px;
+  text-align: center;
+}
+
+.logo-title {
+  font-family: 'Orbitron', sans-serif !important;
+  font-size: clamp(2.7rem, 8vw, 3.7rem) !important;
+  font-weight: 900;
+  background: linear-gradient(180deg, #ffffff 25%, #d8b4fe 100%);
+  -webkit-background-clip: text;
+  -webkit-text-fill-color: transparent;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  filter: drop-shadow(0 4px 25px rgba(192, 132, 252, 0.85));
+  letter-spacing: 4px;
+}
+
+.logo-title .serif-s {
+  font-family: 'Orbitron', sans-serif !important;
+  font-size: clamp(3.1rem, 9vw, 4.3rem) !important;
+  color: #c084fc !important;
+  -webkit-text-fill-color: #c084fc !important;
+  filter: drop-shadow(0 0 28px rgba(192, 132, 252, 0.95));
+  margin-right: 2px;
+}
+
+.hud-percentage-wrapper { display: flex; flex-direction: column; align-items: center; }
+.splash-pct-num {
+  font-size: 1.3rem;
+  font-weight: 800;
+  color: #ffffff;
+  text-shadow: 0 0 14px rgba(192, 132, 252, 0.9);
+  font-family: 'Orbitron', sans-serif;
+}
+.hud-pointer-line {
+  width: 2px;
+  height: 12px;
+  background: #c084fc;
+  box-shadow: 0 0 8px #c084fc;
+}
+
+.cpu-liquid-box {
+  width: 100%;
+  background: linear-gradient(135deg, rgba(255, 255, 255, 0.14) 0%, rgba(168, 85, 247, 0.06) 100%);
+  border: 1.5px solid rgba(216, 180, 254, 0.48);
+  border-top: 2px solid rgba(255, 255, 255, 0.88);
+  border-radius: 20px;
+  padding: 10px;
+  backdrop-filter: blur(16px);
+  -webkit-backdrop-filter: blur(16px);
+  box-shadow: 0 10px 30px rgba(0, 0, 0, 0.8), inset 0 2px 5px rgba(255, 255, 255, 0.25);
+}
+
+.capsules-track {
+  display: grid;
+  grid-template-columns: repeat(14, 1fr);
+  gap: 4px;
+  width: 100%;
+}
+
+.capsule {
+  height: 56px;
+  border-radius: 6px;
+  position: relative;
+  overflow: hidden;
+  transition: background 0.2s ease, box-shadow 0.2s ease;
+}
+
+.cap-glint {
+  position: absolute;
+  top: 0; left: 0; right: 0;
+  height: 45%;
+  background: linear-gradient(180deg, rgba(255, 255, 255, 0.82) 0%, rgba(255, 255, 255, 0) 100%);
+  pointer-events: none;
+}
+
+.capsule.cap-white {
+  background: linear-gradient(180deg, #ffffff 0%, #e9d5ff 60%, #7e22ce 100%);
+  border: 1px solid #ffffff;
+  box-shadow: 0 0 12px rgba(255, 255, 255, 0.85);
+}
+
+.capsule.cap-purple {
+  background: linear-gradient(180deg, #e9d5ff 0%, #a855f7 60%, #4c1d95 100%);
+  border: 1px solid #d8b4fe;
+  box-shadow: 0 0 12px rgba(168, 85, 247, 0.9);
+}
+
+.capsule.cap-crimson {
+  background: linear-gradient(180deg, #ff6b81 0%, #ff002b 60%, #6b0010 100%);
+  border: 1px solid #ff4d6d;
+  box-shadow: 0 0 12px rgba(255, 0, 43, 0.9);
+}
+
+.capsule.cap-dark {
+  background: rgba(255, 255, 255, 0.05);
+  border: 1px solid rgba(255, 255, 255, 0.15);
+}
+
+.welcome-sign-glass {
+  position: relative;
+  width: 100%;
+  padding: 16px 0;
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  background: rgba(255, 255, 255, 0.05);
+  backdrop-filter: blur(14px);
+  border: 1.5px solid rgba(216, 180, 254, 0.48);
+  border-radius: 16px;
+  overflow: hidden;
+  box-shadow: 0 10px 30px rgba(0, 0, 0, 0.8);
+}
+
+.welcome-fill {
+  position: absolute;
+  bottom: 0; left: 0;
+  width: 100%;
+  height: 0%;
+  background: linear-gradient(0deg, rgba(168, 85, 247, 0.48) 0%, rgba(255, 255, 255, 0.35) 100%);
+  border-top: 2.5px solid #ffffff;
+  box-shadow: 0 -2px 12px rgba(216, 180, 254, 0.9);
+  transition: height 0.05s linear;
+  z-index: 1;
+}
+
+.welcome-text {
+  position: relative;
+  z-index: 2;
+  font-family: 'Orbitron', sans-serif !important;
+  font-size: clamp(1.2rem, 5vw, 1.55rem);
+  font-weight: 900;
+  letter-spacing: 5px;
+  color: #ffffff;
+  text-shadow: 0 2px 10px rgba(0, 0, 0, 0.9);
+}
+
+/* ---------- 6. DASHBOARD & BENTO GRID CRISTAL 3D ---------- */
+
+.dashboard-container {
+  width: 100%;
+  max-width: 480px;
+  padding: 18px 16px 40px 16px;
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+  margin: 0 auto;
+}
+
+.dash-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 10px;
+  width: 100%;
+  padding: 6px 4px;
+}
+
+.dash-header-left, .dash-header-right {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
+.brand-text {
+  font-family: 'Cinzel', serif;
+  font-size: 1.5rem;
+  font-weight: 800;
+  cursor: pointer;
+  letter-spacing: 1.5px;
+  color: #ffffff;
+  text-shadow: 0 0 18px var(--accent);
+}
+
+.badge-client {
+  font-size: 0.75rem;
+  background: var(--inner-box);
+  border: 1px solid var(--card-border-strong);
+  padding: 4px 11px;
+  border-radius: 999px;
+  color: var(--text);
+  font-weight: 700;
+  letter-spacing: 0.4px;
+}
+
+.glass-card-dash {
+  min-width: 0;
+  width: 100%;
+  background: var(--card) !important;
+  backdrop-filter: var(--card-blur);
+  -webkit-backdrop-filter: var(--card-blur);
+  border: 1px solid var(--card-border) !important;
+  border-top: 1.5px solid var(--card-border-strong) !important;
+  border-radius: 18px;
+  padding: 20px;
+  box-shadow: var(--card-shadow) !important;
+  transition: all 0.3s ease;
+}
+
+.section-title {
+  font-size: 1.12rem;
+  font-weight: 700;
+  margin-bottom: 10px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  letter-spacing: 0.3px;
+}
+
+/* MÉTRICAS SLIDER */
+.metrics-slider {
+  display: flex;
+  gap: 12px;
+  overflow-x: auto;
+  scrollbar-width: none;
+  scroll-snap-type: x mandatory;
+  padding: 4px 2px 6px 2px;
+}
+.metrics-slider::-webkit-scrollbar { display: none; }
+
+.metric-square {
+  flex: 0 0 155px;
+  height: 136px;
+  padding: 14px;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  border-radius: 16px;
+  scroll-snap-align: start;
+  background: var(--card);
+  border: 1px solid var(--card-border);
+  border-top: 1.5px solid var(--card-border-strong);
+  box-shadow: var(--card-shadow);
+}
+
+.card-head {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  font-size: 0.78rem;
+  color: var(--sub);
+  font-weight: 700;
+}
+
+.card-value {
+  font-family: 'Orbitron', sans-serif;
+  font-size: clamp(1.25rem, 3vw, 1.55rem);
+  font-weight: 900;
+  color: #ffffff;
+}
+
+/* TABS DE ROL + BOTÓN ESTUDIANTE ROJO/NEGRO */
+.role-tabs-bar {
+  display: flex;
+  gap: 8px;
+  overflow-x: auto;
+  padding-bottom: 4px;
+  scrollbar-width: none;
+}
+.role-tabs-bar::-webkit-scrollbar { display: none; }
+
+.role-chip {
+  flex: 0 0 auto;
+  background: var(--inner-box);
+  border: 1px solid var(--card-border);
+  color: var(--text);
+  border-radius: 999px;
+  padding: 7px 14px;
+  font-size: 0.82rem;
+  font-weight: 700;
+  cursor: pointer;
+  transition: all 0.2s ease;
+}
+
+.role-chip.active {
+  background: var(--btn-bg);
+  border-color: var(--btn-border);
+  box-shadow: var(--btn-glow);
+}
+
+/* BOTÓN DEDICADO DENTRO DEL PANEL ESTUDIANTE PARA SUMAR ROJO/NEGRO */
+.student-mood-banner {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 10px;
+  padding: 12px 14px;
+  border-radius: 14px;
+  background: var(--inner-box);
+  border: 1px solid var(--card-border-strong);
+  margin-bottom: 14px;
+}
+
+.btn-crimson-toggle {
+  background: linear-gradient(135deg, #ff002b 0%, #111115 100%);
+  color: #ffffff;
+  border: 1px solid rgba(255, 85, 115, 0.85);
+  border-radius: 999px;
+  padding: 7px 14px;
+  font-size: 0.78rem;
+  font-weight: 800;
+  letter-spacing: 0.05em;
+  text-transform: uppercase;
+  cursor: pointer;
+  box-shadow: 0 0 18px rgba(255, 0, 43, 0.55), inset 0 1px 1px rgba(255, 255, 255, 0.5);
+  transition: transform 0.18s ease, box-shadow 0.2s ease;
+  white-space: nowrap;
+}
+
+.btn-crimson-toggle:hover {
+  transform: scale(1.03);
+  box-shadow: 0 0 26px rgba(255, 0, 43, 0.85);
+}
+
+/* BOTONES CRISTAL 3D */
+.btn-pf-action {
+  width: 100%;
+  padding: 12px 16px;
+  background: var(--btn-bg);
+  border: 1px solid var(--btn-border);
+  border-radius: 14px;
+  color: var(--btn-text);
+  font-weight: 800;
+  font-size: 0.9rem;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  cursor: pointer;
+  backdrop-filter: blur(12px);
+  box-shadow: var(--btn-glow);
+  transition: transform 0.18s ease, box-shadow 0.22s ease;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+}
+
+.btn-pf-action:hover { transform: translateY(-1px); }
+.btn-pf-action:active { transform: scale(0.98); }
+
+.btn-secondary-glass {
+  background: var(--inner-box);
+  border: 1px solid var(--card-border);
+  box-shadow: inset 0 1px 1px rgba(255, 255, 255, 0.2);
+}
+
+/* FILAS FINANCIERAS Y LISTAS */
+.pf-summary-list { display: flex; flex-direction: column; gap: 10px; margin: 12px 0; }
+.pf-row {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 10px;
+  padding: 9px 12px;
+  border-radius: 12px;
+  background: var(--inner-box);
+  border: 1px solid var(--card-border);
+  font-size: 0.88rem;
+}
+
+.price-value {
+  font-family: 'Orbitron', sans-serif;
+  font-size: 0.98rem;
+  font-weight: 700;
+  color: #ffffff;
+  white-space: nowrap;
+}
+
+.grid-2cols { display: grid; grid-template-columns: repeat(2, 1fr); gap: 10px; }
+
+.daily-code-box {
+  text-align: center;
+  padding: 14px;
+  border-radius: 14px;
+  background: var(--inner-box);
+  border: 1.5px dashed var(--card-border-strong);
+  margin: 10px 0;
+}
+
+.daily-code-digits {
+  font-family: 'Orbitron', sans-serif;
+  font-size: 1.55rem;
+  font-weight: 900;
+  letter-spacing: 3px;
+  color: #ffffff;
+  text-shadow: 0 0 16px var(--accent);
+}
+
+/* ---------- 7. SWITCHER VERTICAL FLOTANTE ---------- */
+.mood-vertical-rail {
+  position: fixed;
+  right: 10px;
+  top: 50%;
+  transform: translateY(-50%);
+  width: 28px;
+  height: 88px;
+  padding: 4px;
+  border-radius: 999px;
+  background: rgba(12, 6, 20, 0.82);
+  border: 1px solid var(--card-border-strong);
+  backdrop-filter: blur(12px);
+  z-index: 9998;
+  cursor: pointer;
+  display: flex;
+  flex-direction: column;
+  justify-content: flex-end;
+  box-shadow: 0 8px 24px rgba(0, 0, 0, 0.65), inset 0 1px 1px rgba(255, 255, 255, 0.25);
+}
+
+.mood-vertical-thumb {
+  width: 18px;
+  height: 18px;
+  border-radius: 50%;
+  background: var(--thumb-color);
+  box-shadow: 0 0 12px var(--thumb-color);
+  transition: transform 0.28s cubic-bezier(0.22, 1, 0.36, 1), background 0.25s ease;
+}
+
+[data-theme="original"] .mood-vertical-thumb { transform: translateY(0px); }
+[data-theme="purple-vivid"] .mood-vertical-thumb { transform: translateY(-30px); }
+[data-theme="crimson-dark"] .mood-vertical-thumb { transform: translateY(-60px); }
+
+/* ---------- 8. RESPONSIVE LAPTOP BENTO GRID ---------- */
+@media (min-width: 860px) {
+  .dashboard-container {
+    max-width: 1180px;
+    width: 94%;
+    display: grid;
+    grid-template-columns: 1.3fr 1fr;
+    gap: 22px;
+    align-items: start;
+    padding: 28px 24px 52px 24px;
+  }
+
+  .dash-header,
+  .metrics-section,
+  .role-tabs-section {
+    grid-column: 1 / -1;
+  }
+
+  .bento-col-left { grid-column: 1 / 2; display: flex; flex-direction: column; gap: 18px; }
+  .bento-col-right { grid-column: 2 / 3; display: flex; flex-direction: column; gap: 18px; position: sticky; top: 22px; }
+}
