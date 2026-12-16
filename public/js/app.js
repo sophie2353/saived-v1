@@ -175,6 +175,38 @@
   document.addEventListener('DOMContentLoaded', () => {
     runSplashHUD();
     loadBootstrap();
+        // 1. Registrar Service Worker para PWA
+    if ('serviceWorker' in navigator) {
+      navigator.serviceWorker.register('/sw.js').catch(() => {});
+    }
+
+    // 2. Capturar evento de instalación en pantalla de inicio
+    let deferredInstallPrompt = null;
+    const installBtn = document.getElementById('btn-install-pwa');
+
+    window.addEventListener('beforeinstallprompt', (e) => {
+      e.preventDefault();
+      deferredInstallPrompt = e;
+      if (installBtn) installBtn.classList.remove('hidden');
+    });
+
+    if (installBtn) {
+      installBtn.addEventListener('click', async () => {
+        if (!deferredInstallPrompt) return;
+        deferredInstallPrompt.prompt();
+        const { outcome } = await deferredInstallPrompt.userChoice;
+        if (outcome === 'accepted') {
+          installBtn.classList.add('hidden');
+          showToast('SAIVED Instalada', 'Acceso directo añadido a tu pantalla de inicio.');
+        }
+        deferredInstallPrompt = null;
+      });
+    }
+
+    // 3. Abrir directamente la pestaña si entran desde un shortcut del ícono
+    const params = new URLSearchParams(window.location.search);
+    const roleParam = params.get('role');
+    if (roleParam) switchRole(roleParam);
 
     // Cambio de ciudad (Caracas vs Puerto La Cruz / Lechería)
     document.getElementById('city-selector').addEventListener('change', (e) => {
