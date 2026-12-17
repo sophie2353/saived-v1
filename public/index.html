@@ -6,7 +6,7 @@
   <title>SAIVED V1 · Ecosistema Universitario</title>
   <link rel="stylesheet" href="/css/styles.css" />
   <script src="/js/moods.js"></script>
-    <link rel="manifest" href="/manifest.json" />
+  <link rel="manifest" href="/manifest.json" />
   <meta id="meta-theme-color" name="theme-color" content="#a855f7" />
   <meta name="mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-capable" content="yes" />
@@ -49,13 +49,16 @@
   <!-- 2. CONTENEDOR PRINCIPAL BENTO GRID -->
   <main class="dashboard-container">
 
-    <!-- HEADER + SELECTOR DE CIUDAD (LIMPIO SIN ETIQUETAS DUPLICADAS) -->
+    <!-- HEADER + BOTONES PWA/PUSH + SELECTOR DE CIUDAD -->
     <header class="dash-header">
       <div class="dash-header-left">
         <span id="saived-logo-trigger" class="brand-text">SAIVED</span>
         <span class="badge-client">V1 BETA · HORA VALLE</span>
       </div>
       <div class="dash-header-right">
+        <button type="button" id="btn-enable-push" class="btn-push-pill">
+          🔔 Activar alertas
+        </button>
         <button type="button" id="btn-install-pwa" class="btn-crimson-toggle hidden">
           Instalar App
         </button>
@@ -66,7 +69,17 @@
       </div>
     </header>
 
-    <!-- MÉTRICAS PÚBLICAS (SOLO GIMNASIOS, EMBAJADORES, LOCALES, MARCAS DE ROPA Y ALUMNOS) -->
+    <!-- AVISO DE INSTALACIÓN MANUAL PARA iOS SAFARI (SE MUESTRA SOLO EN IPHONE SIN INSTALAR) -->
+    <div id="ios-install-hint" class="ios-install-banner hidden" role="status" style="grid-column: 1 / -1;">
+      <span>
+        <strong>Para activar alertas en iPhone:</strong> toca <strong>Compartir</strong>
+        y luego <strong>Agregar a pantalla de inicio</strong>. Abre SAIVED desde el
+        ícono del león y pulsa <em>Activar alertas</em>.
+      </span>
+      <button id="btn-close-ios-hint" type="button" aria-label="Cerrar aviso">✕</button>
+    </div>
+
+    <!-- MÉTRICAS PÚBLICAS (SOLO CONTEOS OPERATIVOS) -->
     <section class="metrics-section">
       <div class="metrics-slider">
         <div class="metric-square">
@@ -230,11 +243,11 @@
         </div>
       </section>
 
-      <!-- PANEL 5: MI PANEL PRIVADO (FACTURACIÓN Y GANANCIAS EXCLUSIVAS AQUÍ) -->
+      <!-- PANEL 5: MI PANEL PRIVADO (PROTEGIDO CON WEBAUTHN) -->
       <section class="glass-card-dash hidden" data-panel="supervisor">
         <div class="section-title">
           <span>Mi Panel Financiero · SAIVED V1</span>
-          <span id="sup-kpi-margin-badge" class="badge-client">Margen --%</span>
+          <span id="sup-kpi-margin-badge" class="badge-client">Bloqueado</span>
         </div>
 
         <div class="grid-2cols" style="margin-bottom:14px;">
@@ -277,6 +290,10 @@
 
         <button type="button" id="btn-toggle-default" class="btn-pf-action btn-secondary-glass">
           Simular Mora Día 30 / Reactivar Llave Biométrica
+        </button>
+
+        <button type="button" id="btn-admin-test-push" class="btn-push-pill" style="margin-top:10px; width:100%;">
+          📲 Probar alerta push (Admin)
         </button>
       </section>
 
