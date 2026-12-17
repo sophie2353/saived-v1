@@ -3,9 +3,20 @@
   let adminFinancials = null;
   let currentCity = 'Puerto La Cruz / Lechería';
   let currentRole = 'student';
+  let vapidPublicKey = null;
+  let pushSubscription = null;
   const ADMIN_TOKEN_KEY = 'saived_admin_session_token';
 
-  // Helpers Base64URL <-> ArrayBuffer para WebAuthn nativo
+  // Detección de plataforma para reglas de iOS Safari
+  const isIOS = /iPhone|iPad|iPod/i.test(navigator.userAgent) ||
+    (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
+  const isStandalone = window.matchMedia('(display-mode: standalone)').matches ||
+    window.navigator.standalone === true;
+  const supportsPush = 'serviceWorker' in navigator &&
+    'PushManager' in window &&
+    'Notification' in window;
+
+  // Helpers Base64URL <-> ArrayBuffer / Uint8Array
   function base64UrlToBuffer(base64url) {
     const pad = base64url.length % 4 === 0 ? '' : '='.repeat(4 - (base64url.length % 4));
     const base64 = base64url.replace(/-/g, '+').replace(/_/g, '/') + pad;
@@ -13,6 +24,10 @@
     const bytes = new Uint8Array(binary.length);
     for (let i = 0; i < binary.length; i++) bytes[i] = binary.charCodeAt(i);
     return bytes.buffer;
+  }
+
+  function urlBase64ToUint8Array(base64url) {
+    return new Uint8Array(base64UrlToBuffer(base64url));
   }
 
   function bufferToBase64Url(buffer) {
@@ -29,16 +44,190 @@
     document.getElementById('toast-msg').textContent = msg;
     toast.classList.remove('hidden');
     clearTimeout(window._toastTimer);
-    window._toastTimer = setTimeout(() => toast.classList.add('hidden'), 3800);
+    window._toastTimer = setTimeout(() => toast.classList.add('hidden'), 4000);
   }
 
+  // =========================================================
+  // GESTIÓN DE NOTIFICACIONES PUSH (ANDROID + iOS STANDALONE)
+  // =========================================================
+  async function loadVapidPublicKey() {
+    try {
+      const res = await fetch('/api/push/public-key', { cache: 'no-store' });
+      if (!res.ok) return null;
+      const data = await res.json();
+      vapidPublicKey = data.publicKey || null;
+      return vapidPublicKey;
+    } catch {
+      return null;
+    }
+  }
+
+  function syncPushButtonUI() {
+    const btn = document.getElementById('btn-enable-push');
+    if (!btn) return;
+
+    if (isIOS && !isStandalone) {
+      btn.textContent = '📲 Instalar para alertas';
+      btn.classList.remove('is-active');
+      return;
+    }
+
+    if (!supportsPush) {
+      btn.textContent = 'Alertas no soportadas';
+      btn.classList.remove('is-active');
+      return;
+    }
+
+    if (pushSubscription) {
+      btn.textContent = '🔔 Alertas activas';
+      btn.classList.add('is-active');
+      btn.title = 'Toca para desactivar las alertas en este dispositivo';
+    } else if (Notification.permission === 'denied') {
+      btn.textContent = '🔕 Alertas bloqueadas';
+      btn.classList.remove('is-active');
+    } else {
+      btn.textContent = '🔔 Activar alertas';
+      btn.classList.remove('is-active');
+    }
+  }
+
+  async function syncSubscriptionToServer(sub) {
+    if (!sub) return null;
+    const token = sessionStorage.getItem(ADMIN_TOKEN_KEY);
+    const headers = { 'Content-Type': 'application/json' };
+    if (token) headers.Authorization = `Bearer ${token}`;
+
+    const studentId = appData && appData.studentProfile ? appData.studentProfile.id : null;
+    const res = await fetch('/api/push/subscribe', {
+      method: 'POST',
+      headers,
+      body: JSON.stringify({
+        subscription: sub.toJSON ? sub.toJSON() : sub,
+        role: currentRole,
+        city: currentCity,
+        studentId
+      })
+    });
+    return res.json();
+  }
+
+  async function initPushState() {
+    if (isIOS && !isStandalone) {
+      const hint = document.getElementById('ios-install-hint');
+      if (hint) hint.classList.remove('hidden');
+      syncPushButtonUI();
+      return;
+    }
+
+    if (!supportsPush) {
+      syncPushButtonUI();
+      return;
+    }
+
+    // Pre-cargar llave VAPID para no perder el gesto del usuario en iOS al pulsar el botón
+    loadVapidPublicKey();
+
+    try {
+      const reg = await navigator.serviceWorker.ready;
+      pushSubscription = await reg.pushManager.getSubscription();
+      if (pushSubscription) {
+        await syncSubscriptionToServer(pushSubscription).catch(() => {});
+      }
+    } catch {
+      // Silencioso en caso de entorno sin HTTPS
+    }
+    syncPushButtonUI();
+  }
+
+  async function handlePushButtonClick() {
+    if (isIOS && !isStandalone) {
+      const hint = document.getElementById('ios-install-hint');
+      if (hint) hint.classList.remove('hidden');
+      showToast(
+        'Instala SAIVED primero',
+        'En iPhone toca Compartir → Agregar a pantalla de inicio y ábrela desde el ícono del león.'
+      );
+      return;
+    }
+
+    if (!supportsPush) {
+      showToast(
+        'Navegador incompatible',
+        'Usa Chrome/Edge/Samsung Internet en Android o Safari 16.4+ instalada en iPhone.'
+      );
+      return;
+    }
+
+    // Si ya están activas, permitir desactivar en un toque
+    if (pushSubscription) {
+      try {
+        const endpoint = pushSubscription.endpoint;
+        await pushSubscription.unsubscribe();
+        await fetch('/api/push/unsubscribe', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ endpoint })
+        });
+        pushSubscription = null;
+        syncPushButtonUI();
+        showToast('Alertas desactivadas', 'Dejaste de recibir notificaciones push en este equipo.');
+      } catch {
+        showToast('Error', 'No se pudo desactivar la suscripción push.');
+      }
+      return;
+    }
+
+    if (Notification.permission === 'denied') {
+      showToast(
+        'Permiso bloqueado',
+        'Habilita las notificaciones de SAIVED en los ajustes del navegador o de tu teléfono.'
+      );
+      return;
+    }
+
+    // iOS Safari exige llamar requestPermission() inmediatamente dentro del evento click
+    if (Notification.permission === 'default') {
+      const permission = await Notification.requestPermission();
+      if (permission !== 'granted') {
+        syncPushButtonUI();
+        showToast('Permiso rechazado', 'No se activaron las alertas en este dispositivo.');
+        return;
+      }
+    }
+
+    try {
+      const key = vapidPublicKey || (await loadVapidPublicKey());
+      if (!key) {
+        showToast('Error de servidor', 'No se pudo obtener la llave VAPID.');
+        return;
+      }
+
+      const reg = await navigator.serviceWorker.ready;
+      pushSubscription = await reg.pushManager.subscribe({
+        userVisibleOnly: true,
+        applicationServerKey: urlBase64ToUint8Array(key)
+      });
+
+      const data = await syncSubscriptionToServer(pushSubscription);
+      syncPushButtonUI();
+      showToast('¡Alertas activadas!', data.message || 'Ya puedes recibir notificaciones de SAIVED.');
+    } catch (err) {
+      showToast(
+        'No se pudieron activar',
+        'Verifica que la app esté en HTTPS (o localhost) y vuelve a intentarlo.'
+      );
+    }
+  }
+
+  // =========================================================
+  // WEBAUTHN ADMIN (LLAVE MAESTRA)
+  // =========================================================
   function lockAdminPanel() {
     sessionStorage.removeItem(ADMIN_TOKEN_KEY);
     adminFinancials = null;
     renderPrivateFinancials();
   }
 
-  // Ceremonia WebAuthn: vincula tu dispositivo la 1ra vez y exige tu huella/Face ID cada vez que abres Mi Panel
   async function authenticateOwnerBiometrics() {
     if (!window.PublicKeyCredential || !navigator.credentials) {
       showToast('Navegador incompatible', 'Usa Chrome, Edge, Safari o Samsung Internet con biometría activa.');
@@ -49,9 +238,8 @@
       const authOptRes = await fetch('/api/admin/webauthn/auth-options', { method: 'POST' });
       const authOpt = await authOptRes.json();
 
-      // FLUJO 1: Primer acceso -> Vincular dispositivo maestro de la fundadora
       if (authOpt.needsEnrollment) {
-        showToast('Vinculando dispositivo maestro', 'Confirma tu huella, Face ID o PIN del equipo para bloquear este panel a tu dispositivo.');
+        showToast('Vinculando dispositivo maestro', 'Confirma tu huella, Face ID o PIN para bloquear este panel a tu dispositivo.');
         const regOptRes = await fetch('/api/admin/webauthn/register-options', { method: 'POST' });
         const regOpt = await regOptRes.json();
         if (!regOptRes.ok) {
@@ -104,7 +292,6 @@
         return true;
       }
 
-      // FLUJO 2: Dispositivo maestro ya vinculado -> Exigir firma biométrica
       const assertion = await navigator.credentials.get({
         publicKey: {
           challenge: base64UrlToBuffer(authOpt.challenge),
@@ -142,7 +329,7 @@
       sessionStorage.setItem(ADMIN_TOKEN_KEY, verifyData.adminToken);
       showToast('Panel Desbloqueado', 'Verificación biométrica exitosa.');
       return true;
-    } catch (err) {
+    } catch {
       showToast('Verificación Cancelada', 'Mi Panel permanece bloqueado.');
       return false;
     }
@@ -229,7 +416,6 @@
   function renderAll() {
     if (!appData) return;
 
-    // KPIs superiores públicos (exclusivamente conteos operativos)
     const activeGymsCount = appData.gyms.length;
     const activeAmbassadorsCount = 22 + appData.ambassadors.length;
     const activeStoresCount = appData.supplementStores.length;
@@ -243,14 +429,12 @@
 
     renderPrivateFinancials();
 
-    // Selector de gimnasios según ciudad
     const gymSelect = document.getElementById('reg-gym-select');
     const cityGyms = appData.gyms.filter(g => g.city === currentCity);
     gymSelect.innerHTML = cityGyms.map(g =>
       `<option value="${g.id}">${g.name} (${g.activeStudents}/${g.capacity} cupos)</option>`
     ).join('');
 
-    // Perfil del estudiante activo
     const st = appData.studentProfile;
     const activeGym = appData.gyms.find(g => g.id === st.gymId) || cityGyms[0] || appData.gyms[0];
     document.getElementById('st-alias-badge').textContent = `${st.alias} · ${st.status}`;
@@ -303,17 +487,19 @@
   }
 
   async function switchRole(role) {
-    // Si intenta entrar a Mi Panel (Admin), exigir biometría WebAuthn del dispositivo maestro
     if (role === 'supervisor') {
       let hasAccess = await fetchAdminFinancials();
       if (!hasAccess) {
         const ok = await authenticateOwnerBiometrics();
-        if (!ok) return; // Permanece en la pestaña actual sin mostrar el panel
+        if (!ok) return;
         hasAccess = await fetchAdminFinancials();
         if (!hasAccess) return;
       }
+      // Eleva la suscripción push actual al rol Admin con el token biométrico recién validado
+      if (pushSubscription) {
+        syncSubscriptionToServer(pushSubscription).catch(() => {});
+      }
     } else if (currentRole === 'supervisor') {
-      // Al salir de Mi Panel hacia otra vista, bloquear de nuevo por seguridad
       lockAdminPanel();
     }
 
@@ -335,12 +521,48 @@
     runSplashHUD();
     loadBootstrap();
 
-    // Service Worker PWA
     if ('serviceWorker' in navigator) {
-      navigator.serviceWorker.register('/sw.js').catch(() => {});
+      navigator.serviceWorker.register('/sw.js')
+        .then(() => initPushState())
+        .catch(() => syncPushButtonUI());
+    } else {
+      syncPushButtonUI();
     }
 
-    // Instalación en pantalla de inicio
+    const pushBtn = document.getElementById('btn-enable-push');
+    if (pushBtn) pushBtn.addEventListener('click', handlePushButtonClick);
+
+    const closeIosBtn = document.getElementById('btn-close-ios-hint');
+    if (closeIosBtn) {
+      closeIosBtn.addEventListener('click', () => {
+        const hint = document.getElementById('ios-install-hint');
+        if (hint) hint.classList.add('hidden');
+      });
+    }
+
+    const adminTestPushBtn = document.getElementById('btn-admin-test-push');
+    if (adminTestPushBtn) {
+      adminTestPushBtn.addEventListener('click', async () => {
+        const token = sessionStorage.getItem(ADMIN_TOKEN_KEY);
+        const res = await fetch('/api/admin/push/send', {
+          method: 'POST',
+          headers: {
+            'Content-Type': 'application/json',
+            Authorization: `Bearer ${token || ''}`
+          },
+          body: JSON.stringify({
+            target: 'admin',
+            title: 'Prueba SAIVED V1 · Dispositivo Maestro',
+            body: 'Tus alertas de lotes de $1,000 y lista de espera están operativas.',
+            url: '/?role=supervisor'
+          })
+        });
+        const data = await res.json();
+        showToast(res.ok ? 'Prueba Push' : 'Bloqueado', data.message || data.error);
+      });
+    }
+
+    // Instalación en pantalla de inicio (Android Chrome)
     let deferredInstallPrompt = null;
     const installBtn = document.getElementById('btn-install-pwa');
     window.addEventListener('beforeinstallprompt', (e) => {
@@ -365,6 +587,7 @@
     document.getElementById('city-selector').addEventListener('change', (e) => {
       currentCity = e.target.value;
       loadBootstrap();
+      if (pushSubscription) syncSubscriptionToServer(pushSubscription).catch(() => {});
       showToast('Ciudad actualizada', `Mostrando sedes y aliados en ${currentCity}`);
     });
 
