@@ -166,12 +166,22 @@ input:focus, select:focus {
   box-shadow: 0 0 16px rgba(192, 132, 252, 0.32), inset 0 2px 4px rgba(0, 0, 0, 0.45);
 }
 
+#city-selector {
+  width: auto;
+  min-width: 170px;
+  max-width: 100%;
+  padding: 8px 12px;
+  font-size: 0.88rem;
+  font-weight: 600;
+}
+
 /* ---------- 4. TOAST FLOATING ---------- */
 .toast-bubble {
   position: fixed;
   top: 18px;
   right: 18px;
   z-index: 10001;
+  max-width: calc(100vw - 36px);
   background: var(--card);
   border: 1px solid var(--card-border-strong);
   border-radius: 14px;
@@ -194,7 +204,7 @@ input:focus, select:focus {
 .toast-text strong { display: block; font-size: 0.86rem; color: #ffffff; }
 .toast-text p { font-size: 0.76rem; color: var(--sub); }
 
-/* ---------- 5. SPLASH SCREEN HUD LÍQUIDO (BLANCO + PÚRPURA + ROJO) ---------- */
+/* ---------- 5. SPLASH SCREEN HUD LÍQUIDO (CON LOGO LEÓN) ---------- */
 .full-screen {
   position: fixed;
   top: 0; left: 0;
@@ -218,7 +228,7 @@ input:focus, select:focus {
 
 .splash-content {
   width: 100%;
-  max-width: 380px;
+  max-width: 420px;
   padding: 12px 16px;
   display: flex;
   flex-direction: column;
@@ -227,10 +237,51 @@ input:focus, select:focus {
   text-align: center;
 }
 
+.splash-brand-lockup {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 14px;
+  margin-bottom: 6px;
+  max-width: 100%;
+}
+
+.splash-logo-icon {
+  width: 72px;
+  height: 72px;
+  border-radius: 18px;
+  object-fit: cover;
+  display: block;
+  flex-shrink: 0;
+  background-color: #140522;
+  border: 1.5px solid rgba(216, 180, 254, 0.65);
+  box-shadow:
+    0 0 28px rgba(168, 85, 247, 0.55),
+    0 10px 26px rgba(20, 5, 34, 0.75);
+  animation: saived-lion-pulse 2.6s ease-in-out infinite;
+}
+
+@keyframes saived-lion-pulse {
+  0%, 100% {
+    box-shadow:
+      0 0 22px rgba(168, 85, 247, 0.45),
+      0 10px 24px rgba(20, 5, 34, 0.72);
+    transform: translateY(0);
+  }
+  50% {
+    box-shadow:
+      0 0 36px rgba(192, 132, 252, 0.8),
+      0 12px 30px rgba(20, 5, 34, 0.85);
+    transform: translateY(-2px);
+  }
+}
+
 .logo-title {
   font-family: 'Orbitron', sans-serif !important;
-  font-size: clamp(2.7rem, 8vw, 3.7rem) !important;
+  font-size: clamp(2.1rem, 7vw, 3.1rem) !important;
   font-weight: 900;
+  line-height: 1;
+  margin: 0;
   background: linear-gradient(180deg, #ffffff 25%, #d8b4fe 100%);
   -webkit-background-clip: text;
   -webkit-text-fill-color: transparent;
@@ -238,12 +289,12 @@ input:focus, select:focus {
   align-items: center;
   justify-content: center;
   filter: drop-shadow(0 4px 25px rgba(192, 132, 252, 0.85));
-  letter-spacing: 4px;
+  letter-spacing: 3px;
 }
 
 .logo-title .serif-s {
   font-family: 'Orbitron', sans-serif !important;
-  font-size: clamp(3.1rem, 9vw, 4.3rem) !important;
+  font-size: clamp(2.45rem, 8vw, 3.6rem) !important;
   color: #c084fc !important;
   -webkit-text-fill-color: #c084fc !important;
   filter: drop-shadow(0 0 28px rgba(192, 132, 252, 0.95));
@@ -332,6 +383,7 @@ input:focus, select:focus {
   align-items: center;
   background: rgba(255, 255, 255, 0.05);
   backdrop-filter: blur(14px);
+  -webkit-backdrop-filter: blur(14px);
   border: 1.5px solid rgba(216, 180, 254, 0.48);
   border-radius: 16px;
   overflow: hidden;
@@ -383,20 +435,63 @@ input:focus, select:focus {
   padding: 6px 4px;
 }
 
-.dash-header-left, .dash-header-right {
+.dash-header-left,
+.dash-header-right {
   display: flex;
   align-items: center;
+  flex-wrap: wrap;
   gap: 10px;
+}
+
+.brand-lockup {
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+  cursor: pointer;
+  user-select: none;
+}
+
+.brand-logo-icon {
+  width: 38px;
+  height: 38px;
+  border-radius: 10px;
+  object-fit: cover;
+  display: block;
+  flex-shrink: 0;
+  background-color: #140522;
+  border: 1px solid rgba(192, 132, 252, 0.55);
+  box-shadow:
+    0 0 12px rgba(168, 85, 247, 0.45),
+    0 2px 8px rgba(20, 5, 34, 0.55);
+  transition: transform 0.2s ease, box-shadow 0.25s ease, border-color 0.25s ease;
+}
+
+.brand-lockup:hover .brand-logo-icon,
+.brand-lockup:active .brand-logo-icon {
+  transform: scale(1.06);
+  box-shadow:
+    0 0 18px rgba(192, 132, 252, 0.7),
+    0 4px 12px rgba(20, 5, 34, 0.65);
 }
 
 .brand-text {
   font-family: 'Cinzel', serif;
   font-size: 1.5rem;
   font-weight: 800;
+  line-height: 1;
   cursor: pointer;
   letter-spacing: 1.5px;
   color: #ffffff;
   text-shadow: 0 0 18px var(--accent);
+}
+
+/* En modo Rojo / Negro solo cambia el halo del marco; el león mantiene blanco + púrpura */
+html[data-theme="crimson-dark"] .brand-logo-icon,
+html[data-theme="crimson-dark"] .splash-logo-icon {
+  border-color: rgba(220, 38, 38, 0.6);
+  box-shadow:
+    0 0 18px rgba(220, 38, 38, 0.45),
+    0 0 8px rgba(168, 85, 247, 0.35);
 }
 
 .badge-client {
@@ -408,6 +503,37 @@ input:focus, select:focus {
   color: var(--text);
   font-weight: 700;
   letter-spacing: 0.4px;
+}
+
+/* AVISO INSTALACIÓN iOS SAFARI */
+.ios-install-banner {
+  margin: 0;
+  padding: 12px 16px;
+  border-radius: 14px;
+  border: 1px solid rgba(192, 132, 252, 0.45);
+  border-top: 1.5px solid rgba(255, 255, 255, 0.55);
+  background: rgba(20, 5, 34, 0.92);
+  backdrop-filter: blur(18px);
+  -webkit-backdrop-filter: blur(18px);
+  color: #f3e8ff;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  font-size: 0.84rem;
+  line-height: 1.35;
+  box-shadow: var(--card-shadow);
+}
+
+.ios-install-banner button {
+  background: transparent;
+  border: none;
+  color: #d8b4fe;
+  font-size: 1rem;
+  font-weight: 700;
+  cursor: pointer;
+  flex-shrink: 0;
+  padding: 2px 4px;
 }
 
 .glass-card-dash {
@@ -477,7 +603,7 @@ input:focus, select:focus {
   color: #ffffff;
 }
 
-/* TABS DE ROL + BOTÓN ESTUDIANTE ROJO/NEGRO */
+/* TABS DE ROL + BOTONES HEADER */
 .role-tabs-bar {
   display: flex;
   gap: 8px;
@@ -519,6 +645,50 @@ input:focus, select:focus {
   margin-bottom: 14px;
 }
 
+.btn-push-pill {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  border: 1px solid rgba(192, 132, 252, 0.55);
+  border-top: 1px solid rgba(255, 255, 255, 0.65);
+  background: rgba(168, 85, 247, 0.22);
+  color: #f5f3ff;
+  border-radius: 999px;
+  padding: 7px 14px;
+  font-size: 0.78rem;
+  font-weight: 700;
+  letter-spacing: 0.03em;
+  white-space: nowrap;
+  cursor: pointer;
+  backdrop-filter: blur(10px);
+  -webkit-backdrop-filter: blur(10px);
+  box-shadow: 0 0 14px rgba(168, 85, 247, 0.28), inset 0 1px 1px rgba(255, 255, 255, 0.3);
+  transition: transform 0.15s ease, background 0.15s ease, box-shadow 0.2s ease;
+}
+
+.btn-push-pill:hover {
+  transform: translateY(-1px);
+  box-shadow: 0 0 20px rgba(192, 132, 252, 0.45), inset 0 1px 1px rgba(255, 255, 255, 0.45);
+}
+
+.btn-push-pill:active {
+  transform: scale(0.97);
+}
+
+.btn-push-pill.is-active {
+  background: linear-gradient(135deg, #9333ea 0%, #6b21a8 100%);
+  border-color: #d8b4fe;
+  box-shadow: 0 0 20px rgba(168, 85, 247, 0.65), inset 0 1px 1px rgba(255, 255, 255, 0.65);
+}
+
+/* Legibilidad del botón push cuando supervisor usa fondo claro */
+[data-theme="crimson-dark"] body[data-role="supervisor"] .btn-push-pill {
+  background: rgba(20, 5, 34, 0.88);
+  border-color: rgba(192, 132, 252, 0.7);
+  color: #ffffff;
+}
+
 .btn-crimson-toggle {
   background: linear-gradient(135deg, #ff002b 0%, #111115 100%);
   color: #ffffff;
@@ -554,6 +724,7 @@ input:focus, select:focus {
   text-transform: uppercase;
   cursor: pointer;
   backdrop-filter: blur(12px);
+  -webkit-backdrop-filter: blur(12px);
   box-shadow: var(--btn-glow);
   transition: transform 0.18s ease, box-shadow 0.22s ease;
   display: flex;
@@ -626,6 +797,7 @@ input:focus, select:focus {
   background: rgba(12, 6, 20, 0.82);
   border: 1px solid var(--card-border-strong);
   backdrop-filter: blur(12px);
+  -webkit-backdrop-filter: blur(12px);
   z-index: 9998;
   cursor: pointer;
   display: flex;
@@ -647,7 +819,35 @@ input:focus, select:focus {
 [data-theme="purple-vivid"] .mood-vertical-thumb { transform: translateY(-30px); }
 [data-theme="crimson-dark"] .mood-vertical-thumb { transform: translateY(-60px); }
 
-/* ---------- 8. RESPONSIVE LAPTOP BENTO GRID ---------- */
+/* ---------- 8. AJUSTES MÓVIL ---------- */
+@media (max-width: 520px) {
+  .brand-logo-icon {
+    width: 34px;
+    height: 34px;
+    border-radius: 9px;
+  }
+
+  .splash-brand-lockup {
+    gap: 10px;
+  }
+
+  .splash-logo-icon {
+    width: 56px;
+    height: 56px;
+    border-radius: 14px;
+  }
+
+  .logo-title {
+    font-size: clamp(1.85rem, 8.8vw, 2.5rem) !important;
+    letter-spacing: 2px;
+  }
+
+  .logo-title .serif-s {
+    font-size: clamp(2.15rem, 9.8vw, 2.9rem) !important;
+  }
+}
+
+/* ---------- 9. RESPONSIVE LAPTOP BENTO GRID ---------- */
 @media (min-width: 860px) {
   .dashboard-container {
     max-width: 1180px;
@@ -660,6 +860,7 @@ input:focus, select:focus {
   }
 
   .dash-header,
+  .ios-install-banner,
   .metrics-section,
   .role-tabs-section {
     grid-column: 1 / -1;
@@ -667,41 +868,4 @@ input:focus, select:focus {
 
   .bento-col-left { grid-column: 1 / 2; display: flex; flex-direction: column; gap: 18px; }
   .bento-col-right { grid-column: 2 / 3; display: flex; flex-direction: column; gap: 18px; position: sticky; top: 22px; }
-}
-
-.btn-push-pill {
-  border: 1px solid rgba(168, 85, 247, 0.45);
-  background: rgba(168, 85, 247, 0.16);
-  color: #f5f3ff;
-  border-radius: 999px;
-  padding: 0.45rem 0.9rem;
-  font-size: 0.8rem;
-  font-weight: 600;
-  cursor: pointer;
-  backdrop-filter: blur(10px);
-  transition: transform 0.15s ease, background 0.15s ease;
-}
-.btn-push-pill.is-active {
-  background: linear-gradient(135deg, #9333ea, #6b21a8);
-  border-color: #c084fc;
-}
-.ios-install-banner {
-  margin: 0.75rem 1rem 0;
-  padding: 0.75rem 1rem;
-  border-radius: 14px;
-  border: 1px solid rgba(192, 132, 252, 0.4);
-  background: rgba(20, 5, 34, 0.92);
-  color: #f3e8ff;
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 0.75rem;
-  font-size: 0.82rem;
-}
-.ios-install-banner button {
-  background: transparent;
-  border: none;
-  color: #d8b4fe;
-  font-size: 1rem;
-  cursor: pointer;
 }
