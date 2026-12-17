@@ -31,7 +31,18 @@
   <!-- 1. SPLASH SCREEN HUD LÍQUIDO -->
   <div id="saived-splash" class="full-screen">
     <div class="splash-content">
-      <div class="logo-title"><span class="serif-s">S</span>AIVED</div>
+      <div class="splash-brand-lockup">
+        <img
+          src="/icons/icon-512.png"
+          alt="León coronado SAIVED"
+          class="splash-logo-icon"
+          width="72"
+          height="72"
+          decoding="async"
+          fetchpriority="high"
+        />
+        <div class="logo-title"><span class="serif-s">S</span>AIVED</div>
+      </div>
       <div class="hud-percentage-wrapper">
         <span id="splash-pct" class="splash-pct-num">0%</span>
         <div class="hud-pointer-line"></div>
@@ -49,10 +60,20 @@
   <!-- 2. CONTENEDOR PRINCIPAL BENTO GRID -->
   <main class="dashboard-container">
 
-    <!-- HEADER + BOTONES PWA/PUSH + SELECTOR DE CIUDAD -->
+    <!-- HEADER + LOGO + BOTONES PWA/PUSH + SELECTOR DE CIUDAD -->
     <header class="dash-header">
       <div class="dash-header-left">
-        <span id="saived-logo-trigger" class="brand-text">SAIVED</span>
+        <div id="saived-logo-trigger" class="brand-lockup">
+          <img
+            src="/icons/icon-192.png"
+            alt="Logo SAIVED"
+            class="brand-logo-icon"
+            width="38"
+            height="38"
+            decoding="async"
+          />
+          <span class="brand-text">SAIVED</span>
+        </div>
         <span class="badge-client">V1 BETA · HORA VALLE</span>
       </div>
       <div class="dash-header-right">
