@@ -1,6 +1,7 @@
 const express = require('express');
 const crypto = require('crypto');
 const path = require('path');
+const webpush = require('web-push');
 
 const app = express();
 const PORT = process.env.PORT || 3000;
@@ -10,9 +11,30 @@ app.use(express.json());
 app.use(express.static(path.join(__dirname, 'public')));
 
 // =========================================================
-// HELPERS BASE64URL & CRIPTOGRAFÍA WEBAUTHN (SIN DEPS EXTRA)
+// CONFIGURACIÓN VAPID / WEB PUSH (ANDROID FCM + iOS APNs)
 // =========================================================
-const pendingChallenges = new Map(); // challenge -> { expiresAt, flow }
+let VAPID_PUBLIC_KEY = process.env.VAPID_PUBLIC_KEY || '';
+let VAPID_PRIVATE_KEY = process.env.VAPID_PRIVATE_KEY || '';
+// Apple APNs exige formato mailto: o https:// válido
+const VAPID_SUBJECT = process.env.VAPID_SUBJECT || 'mailto:contacto@saived.app';
+
+if (!VAPID_PUBLIC_KEY || !VAPID_PRIVATE_KEY) {
+  const generated = webpush.generateVAPIDKeys();
+  VAPID_PUBLIC_KEY = generated.publicKey;
+  VAPID_PRIVATE_KEY = generated.privateKey;
+  console.warn(
+    '[SAIVED PUSH] Llaves VAPID temporales generadas (guarda estas en .env / Render para no perder suscripciones al reiniciar):\n' +
+    `VAPID_PUBLIC_KEY=${VAPID_PUBLIC_KEY}\n` +
+    `VAPID_PRIVATE_KEY=${VAPID_PRIVATE_KEY}`
+  );
+}
+
+webpush.setVapidDetails(VAPID_SUBJECT, VAPID_PUBLIC_KEY, VAPID_PRIVATE_KEY);
+
+// =========================================================
+// HELPERS BASE64URL & CRIPTOGRAFÍA WEBAUTHN
+// =========================================================
+const pendingChallenges = new Map();
 
 function toBase64Url(buf) {
   return Buffer.from(buf)
@@ -37,15 +59,14 @@ function createChallenge(flow) {
 function consumeChallenge(challenge, expectedFlow) {
   const record = pendingChallenges.get(challenge);
   pendingChallenges.delete(challenge);
-  if (!record) return false;
-  if (record.flow !== expectedFlow) return false;
+  if (!record || record.flow !== expectedFlow) return false;
   return Date.now() <= record.expiresAt;
 }
 
 function signAdminSession(credentialId) {
   const payload = JSON.stringify({
     cid: credentialId,
-    exp: Date.now() + 15 * 60 * 1000 // 15 minutos
+    exp: Date.now() + 15 * 60 * 1000
   });
   const encoded = toBase64Url(Buffer.from(payload));
   const sig = toBase64Url(
@@ -72,12 +93,22 @@ function verifyAdminSession(token) {
   }
 }
 
-function requireAdminAuth(req, res, next) {
+function getVerifiedAdminFromReq(req) {
   const authHeader = req.headers.authorization || '';
   const token = authHeader.startsWith('Bearer ') ? authHeader.slice(7) : '';
   const session = verifyAdminSession(token);
   if (!session || !state.ownerCredential || session.cid !== state.ownerCredential.id) {
-    return res.status(401).json({ error: 'Acceso denegado. Se requiere verificación biométrica del dispositivo maestro.' });
+    return null;
+  }
+  return session;
+}
+
+function requireAdminAuth(req, res, next) {
+  const session = getVerifiedAdminFromReq(req);
+  if (!session) {
+    return res.status(401).json({
+      error: 'Acceso denegado. Se requiere verificación biométrica del dispositivo maestro.'
+    });
   }
   req.adminSession = session;
   next();
@@ -88,7 +119,9 @@ function requireAdminAuth(req, res, next) {
 // =========================================================
 const state = {
   maxActiveStudents: 100,
-  ownerCredential: null, // Se bloquea al primer dispositivo maestro que registre biometría
+  ownerCredential: null,
+  // Suscripciones push indexadas por endpoint (evita duplicados)
+  pushSubscriptions: new Map(),
   gyms: [
     { id: 'GYM-CCS-1', name: 'Iron Lab Chacao', city: 'Caracas', capacity: 20, activeStudents: 18, feePaid: true, trainerId: 'TRN-01' },
     { id: 'GYM-CCS-2', name: 'Apex Fitness Las Mercedes', city: 'Caracas', capacity: 20, activeStudents: 17, feePaid: true, trainerId: 'TRN-02' },
@@ -147,6 +180,75 @@ const state = {
   ]
 };
 
+// =========================================================
+// HELPERS WEB PUSH (VALIDACIÓN + LIMPIEZA 404/410)
+// =========================================================
+function isValidPushSubscription(sub) {
+  if (!sub || typeof sub !== 'object') return false;
+  if (typeof sub.endpoint !== 'string') return false;
+  try {
+    const parsed = new URL(sub.endpoint);
+    if (parsed.protocol !== 'https:') return false;
+  } catch {
+    return false;
+  }
+  return Boolean(
+    sub.keys &&
+    typeof sub.keys.p256dh === 'string' &&
+    sub.keys.p256dh.length > 0 &&
+    typeof sub.keys.auth === 'string' &&
+    sub.keys.auth.length > 0
+  );
+}
+
+async function dispatchPush(filterFn, payload, urgency = 'normal') {
+  const targets = [];
+  for (const [endpoint, record] of state.pushSubscriptions.entries()) {
+    if (filterFn(record)) targets.push([endpoint, record.subscription]);
+  }
+  if (targets.length === 0) return { sent: 0, removed: 0, failed: 0 };
+
+  const safeUrl = typeof payload.url === 'string' && payload.url.startsWith('/')
+    ? payload.url
+    : '/?role=student';
+
+  const serialized = JSON.stringify({
+    title: payload.title || 'SAIVED V1',
+    body: payload.body || 'Tienes una actualización en SAIVED.',
+    icon: payload.icon || '/icons/icon-192.png',
+    tag: payload.tag || 'saived-alerta',
+    renotify: Boolean(payload.renotify),
+    url: safeUrl
+  });
+
+  const results = await Promise.allSettled(
+    targets.map(([, sub]) =>
+      webpush.sendNotification(sub, serialized, { TTL: 86400, urgency })
+    )
+  );
+
+  let sent = 0;
+  let removed = 0;
+  let failed = 0;
+
+  results.forEach((result, idx) => {
+    if (result.status === 'fulfilled') {
+      sent += 1;
+    } else {
+      const code = result.reason && result.reason.statusCode;
+      if (code === 404 || code === 410) {
+        state.pushSubscriptions.delete(targets[idx][0]);
+        removed += 1;
+      } else {
+        failed += 1;
+        console.error('[SAIVED PUSH] Error enviando notificación:', code || result.reason);
+      }
+    }
+  });
+
+  return { sent, removed, failed };
+}
+
 function getDailyAccessCode(gymId) {
   const today = new Date().toISOString().slice(0, 10);
   const hash = crypto
@@ -158,10 +260,111 @@ function getDailyAccessCode(gymId) {
 }
 
 // =========================================================
+// ENDPOINTS WEB PUSH (ANDROID + iOS INSTALADA)
+// =========================================================
+
+// 1. Llave pública VAPID (sin caché para evitar desincronización)
+app.get('/api/push/public-key', (req, res) => {
+  res.setHeader('Cache-Control', 'no-store');
+  res.json({ publicKey: VAPID_PUBLIC_KEY });
+});
+
+// 2. Guardar o actualizar suscripción push de un dispositivo
+app.post('/api/push/subscribe', async (req, res) => {
+  const { subscription, role, city, studentId } = req.body || {};
+  if (!isValidPushSubscription(subscription)) {
+    return res.status(400).json({ error: 'Suscripción push inválida.' });
+  }
+
+  // Solo permite marcar isAdmin si trae token WebAuthn válido del dispositivo maestro
+  const isVerifiedAdmin = Boolean(getVerifiedAdminFromReq(req));
+  const existing = state.pushSubscriptions.get(subscription.endpoint);
+  const isAdmin = isVerifiedAdmin || Boolean(existing && existing.isAdmin);
+  const allowedRoles = ['student', 'gym', 'store', 'brand', 'ambassador', 'supervisor'];
+  let safeRole = allowedRoles.includes(role) ? role : 'student';
+  if (safeRole === 'supervisor' && !isAdmin) safeRole = 'student';
+
+  const isFirstSave = !existing;
+
+  state.pushSubscriptions.set(subscription.endpoint, {
+    subscription,
+    role: safeRole,
+    city: city || 'Puerto La Cruz / Lechería',
+    studentId: studentId || state.students[0].id,
+    isAdmin,
+    userAgent: (req.headers['user-agent'] || '').slice(0, 180),
+    updatedAt: new Date().toISOString()
+  });
+
+  // Push inmediato de confirmación solo la primera vez que activa alertas en el dispositivo
+  if (isFirstSave) {
+    dispatchPush(
+      (r) => r.subscription.endpoint === subscription.endpoint,
+      {
+        title: isAdmin ? 'Alertas Maestras SAIVED Activas' : 'Alertas SAIVED Activas',
+        body: isAdmin
+          ? 'Recibirás avisos de lotes de $1,000, lista de espera y eventos críticos.'
+          : 'Te avisaremos sobre tu pase diario, entregas a las 10:00 AM y pagos.',
+        tag: 'saived-welcome',
+        url: isAdmin ? '/?role=supervisor' : '/?role=student'
+      },
+      'normal'
+    ).catch(() => {});
+  }
+
+  res.json({
+    subscribed: true,
+    isAdmin,
+    message: isAdmin
+      ? 'Alertas push activadas para tu dispositivo maestro.'
+      : 'Alertas push activadas en este dispositivo.'
+  });
+});
+
+// 3. Dar de baja una suscripción push
+app.post('/api/push/unsubscribe', (req, res) => {
+  const { endpoint } = req.body || {};
+  if (typeof endpoint !== 'string' || !endpoint) {
+    return res.status(400).json({ error: 'Endpoint requerido.' });
+  }
+  state.pushSubscriptions.delete(endpoint);
+  res.json({ unsubscribed: true, message: 'Alertas push desactivadas en este dispositivo.' });
+});
+
+// 4. Envío manual / prueba de notificaciones (PROTEGIDO POR WEBAUTHN)
+app.post('/api/admin/push/send', requireAdminAuth, async (req, res) => {
+  const { target = 'admin', city, title, body, url } = req.body || {};
+
+  const filterFn = (record) => {
+    if (city && record.city !== city) return false;
+    if (target === 'admin') return record.isAdmin;
+    if (target === 'students') return record.role === 'student';
+    return true; // 'all'
+  };
+
+  const stats = await dispatchPush(
+    filterFn,
+    {
+      title: title || 'Prueba SAIVED V1',
+      body: body || 'Conexión push verificada correctamente en tu dispositivo.',
+      tag: 'saived-admin-test',
+      renotify: true,
+      url: url || '/?role=supervisor'
+    },
+    'high'
+  );
+
+  res.json({
+    ok: true,
+    stats,
+    message: `Notificación enviada (${stats.sent} entregadas, ${stats.removed} depuradas, ${stats.failed} fallidas).`
+  });
+});
+
+// =========================================================
 // ENDPOINTS WEBAUTHN EXCLUSIVOS PARA MI PANEL (ADMIN)
 // =========================================================
 
-// 1. Solicitar desafío de registro (solo permitido si aún no hay dispositivo maestro)
 app.post('/api/admin/webauthn/register-options', (req, res) => {
   if (state.ownerCredential) {
     return res.status(403).json({
@@ -179,8 +382,8 @@ app.post('/api/admin/webauthn/register-options', (req, res) => {
       displayName: 'Fundadora SAIVED'
     },
     pubKeyCredParams: [
-      { type: 'public-key', alg: -7 },   // ES256 (ECDSA P-256)
-      { type: 'public-key', alg: -257 }  // RS256
+      { type: 'public-key', alg: -7 },
+      { type: 'public-key', alg: -257 }
     ],
     authenticatorSelection: {
       authenticatorAttachment: 'platform',
@@ -192,7 +395,6 @@ app.post('/api/admin/webauthn/register-options', (req, res) => {
   });
 });
 
-// 2. Verificar registro y bloquear el panel exclusivamente a este dispositivo
 app.post('/api/admin/webauthn/register-verify', (req, res) => {
   if (state.ownerCredential) {
     return res.status(403).json({ error: 'Dispositivo maestro ya registrado.' });
@@ -226,12 +428,11 @@ app.post('/api/admin/webauthn/register-verify', (req, res) => {
       adminToken,
       message: 'Dispositivo maestro vinculado con biometría. Panel desbloqueado.'
     });
-  } catch (err) {
+  } catch {
     res.status(400).json({ error: 'Error validando credencial biométrica.' });
   }
 });
 
-// 3. Solicitar desafío de autenticación para abrir Mi Panel (Admin)
 app.post('/api/admin/webauthn/auth-options', (req, res) => {
   if (!state.ownerCredential) {
     return res.json({ needsEnrollment: true });
@@ -254,7 +455,6 @@ app.post('/api/admin/webauthn/auth-options', (req, res) => {
   });
 });
 
-// 4. Verificar firma biométrica y emitir token temporal de 15 min
 app.post('/api/admin/webauthn/auth-verify', (req, res) => {
   if (!state.ownerCredential) {
     return res.status(400).json({ error: 'No hay dispositivo maestro registrado.' });
@@ -277,27 +477,21 @@ app.post('/api/admin/webauthn/auth-verify', (req, res) => {
     }
 
     const authDataBuf = fromBase64Url(response.authenticatorData);
-    // Verificar RP ID hash (primeros 32 bytes)
     const expectedRpHash = crypto.createHash('sha256').update(req.hostname).digest();
     if (!crypto.timingSafeEqual(authDataBuf.subarray(0, 32), expectedRpHash)) {
       return res.status(401).json({ error: 'RP ID no coincide.' });
     }
 
-    // Verificar flags: Bit 0 (User Present 0x01) + Bit 2 (User Verified biométrico 0x04)
     const flags = authDataBuf[32];
-    const userPresent = (flags & 0x01) !== 0;
-    const userVerified = (flags & 0x04) !== 0;
-    if (!userPresent || !userVerified) {
+    if ((flags & 0x01) === 0 || (flags & 0x04) === 0) {
       return res.status(401).json({ error: 'Verificación biométrica no confirmada por el sensor.' });
     }
 
-    // Verificar contador anti-clonación
     const signCount = authDataBuf.readUInt32BE(33);
     if (signCount > 0 && signCount <= state.ownerCredential.signCount) {
       return res.status(401).json({ error: 'Alerta de seguridad: contador de firma inválido.' });
     }
 
-    // Verificar firma criptográfica con clave pública SPKI si el navegador la proveyó en el alta
     if (state.ownerCredential.publicKeySpki && response.signature) {
       const clientHash = crypto.createHash('sha256').update(clientDataBuf).digest();
       const signedPayload = Buffer.concat([authDataBuf, clientHash]);
@@ -306,11 +500,7 @@ app.post('/api/admin/webauthn/auth-verify', (req, res) => {
 
       const verifier = crypto.createVerify('SHA256');
       verifier.update(signedPayload);
-      const isValidSig = verifier.verify(
-        { key: pubKeyDer, format: 'der', type: 'spki' },
-        sigBuf
-      );
-      if (!isValidSig) {
+      if (!verifier.verify({ key: pubKeyDer, format: 'der', type: 'spki' }, sigBuf)) {
         return res.status(401).json({ error: 'Firma biométrica inválida.' });
       }
     }
@@ -323,14 +513,13 @@ app.post('/api/admin/webauthn/auth-verify', (req, res) => {
       adminToken,
       message: 'Identidad biométrica confirmada.'
     });
-  } catch (err) {
+  } catch {
     res.status(401).json({ error: 'Fallo al verificar la firma biométrica.' });
   }
 });
 
-// 5. Endpoint financiero PROTEGIDO (solo devuelve cifras con token biométrico válido)
 app.get('/api/admin/financials', requireAdminAuth, (req, res) => {
-  const paidAmbassadors = 15; // Post los 10 VIP gratis
+  const paidAmbassadors = 15;
   const revB2B =
     (state.gyms.length * 100) +
     (state.trainers.length * 2.5) +
@@ -349,7 +538,7 @@ app.get('/api/admin/financials', requireAdminAuth, (req, res) => {
     (50 * 4) +
     (36 * 4) +
     (50 * 1.5) +
-    250; // Reserva mora 5%
+    250;
 
   const netProfit = grossMRR - totalOut;
   const marginPct = Number(((netProfit / grossMRR) * 100).toFixed(1));
@@ -361,6 +550,7 @@ app.get('/api/admin/financials', requireAdminAuth, (req, res) => {
     marginPct,
     revB2B,
     revStudents,
+    pushSubscribers: state.pushSubscriptions.size,
     enrolledAt: state.ownerCredential.enrolledAt
   });
 });
@@ -414,6 +604,19 @@ app.post('/api/students/register', (req, res) => {
       status: 'PENDIENTE PAGO $5'
     };
     state.waitlist.push(wlEntry);
+
+    dispatchPush(
+      (r) => r.isAdmin,
+      {
+        title: 'Nuevo ingreso en Lista de Espera ($5)',
+        body: `${alias} se unió en ${gym.city} (cupos llenos en ${gym.name}).`,
+        tag: `wl-${wlEntry.id}`,
+        renotify: true,
+        url: '/?role=supervisor'
+      },
+      'high'
+    ).catch(() => {});
+
     return res.json({
       routedToWaitlist: true,
       message: 'Cupos activos llenos (100/100 o sede llena). Enrutado a Lista de Espera Paga ($5).',
@@ -448,6 +651,17 @@ app.post('/api/students/register', (req, res) => {
   };
 
   state.students.unshift(newStudent);
+
+  dispatchPush(
+    (r) => r.isAdmin,
+    {
+      title: `Cupo activado (${totalActive + 1}/${state.maxActiveStudents})`,
+      body: `${alias} entró a ${gym.name} (${gym.activeStudents}/${gym.capacity}).`,
+      tag: 'saived-new-student',
+      url: '/?role=supervisor'
+    }
+  ).catch(() => {});
+
   res.json({
     routedToWaitlist: false,
     message: 'Pase biométrico activado en hora valle (10:00 AM - 3:00 PM).',
@@ -479,7 +693,29 @@ app.post('/api/protein/activate', (req, res) => {
     store.pendingBatchCount -= 20;
     store.totalBatchesWired += 1;
     batchTriggered = true;
+
+    dispatchPush(
+      (r) => r.isAdmin,
+      {
+        title: 'Lote 20/20 completo · Giro de $1,000',
+        body: `Ejecutar giro único de $1,000 a ${store.name} (${store.city}).`,
+        tag: `batch-${store.id}`,
+        renotify: true,
+        url: '/?role=supervisor'
+      },
+      'high'
+    ).catch(() => {});
   }
+
+  dispatchPush(
+    (r) => r.studentId === student.id,
+    {
+      title: 'Financiamiento de proteína activado',
+      body: `Retira en ${store.name} con 10% OFF ($40 en mostrador). Día 30: $50 unificado.`,
+      tag: 'saived-protein',
+      url: '/?role=student'
+    }
+  ).catch(() => {});
 
   res.json({
     message: batchTriggered
@@ -513,16 +749,43 @@ app.post('/api/clothing/order', (req, res) => {
   };
 
   student.clothingOrders.unshift(order);
+
+  dispatchPush(
+    (r) => r.studentId === student.id,
+    {
+      title: 'Pedido de ropa confirmado (20% OFF)',
+      body: `${order.item} ($${finalPrice}). Entrega en ${gym.name} a las 10:00 AM.`,
+      tag: `order-${order.id}`,
+      url: '/?role=student'
+    }
+  ).catch(() => {});
+
   res.json({
     message: `Pedido confirmado con 20% OFF ($${finalPrice}). Entrega directa en ${gym.name} a las 10:00 AM.`,
     order
   });
 });
 
-// Acción administrativa protegida por WebAuthn
 app.post('/api/students/toggle-default', requireAdminAuth, (req, res) => {
   const student = state.students[0];
   student.status = student.status === 'ACTIVO' ? 'BLOQUEADO POR MORA' : 'ACTIVO';
+
+  dispatchPush(
+    (r) => r.studentId === student.id,
+    {
+      title: student.status === 'ACTIVO'
+        ? 'Pase biométrico reactivado'
+        : 'Acceso biométrico suspendido',
+      body: student.status === 'ACTIVO'
+        ? 'Tu pago fue confirmado. Vuelves a tener acceso hora valle y 20% OFF.'
+        : 'Atraso detectado: acceso al gym y descuentos pausados hasta regularizar.',
+      tag: 'saived-status',
+      renotify: true,
+      url: '/?role=student'
+    },
+    'high'
+  ).catch(() => {});
+
   res.json({
     status: student.status,
     message: student.status === 'ACTIVO'
