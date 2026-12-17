@@ -47,12 +47,16 @@ self.addEventListener('fetch', (event) => {
   if (url.protocol !== 'http:' && url.protocol !== 'https:') return;
 
   // SEGURIDAD: nunca cachear rutas privadas ni peticiones con token biométrico
-  if (url.pathname.startsWith('/api/admin/') || request.headers.has('Authorization')) {
+          if (
+    url.pathname.startsWith('/api/admin/') ||
+    url.pathname.startsWith('/api/push/') ||
+    request.headers.has('Authorization')
+  ) {
     event.respondWith(
       fetch(request).catch(
         () =>
           new Response(
-            JSON.stringify({ error: 'Sin conexión. Se requiere red para el panel privado.' }),
+            JSON.stringify({ error: 'Sin conexión. Se requiere red para esta operación.' }),
             { status: 503, headers: { 'Content-Type': 'application/json' } }
           )
       )
